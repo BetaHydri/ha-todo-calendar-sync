@@ -45,8 +45,9 @@ starte Home Assistant neu und schalte Debug-Logging für die Integration ein.
 
 ## Richtlinien
 
-- Halte die Löschregel streng. Die Integration darf nur Termine löschen, die
-  exakt `<Titel> (<Zahl>)` heißen.
+- Halte die Löschregel streng. Die Integration darf nur ganztägige Termine
+  löschen, die exakt `<Titel> (<Zahl>)` heißen, und Termine zur Uhrzeit, die
+  sie selbst gespeichert hat.
 - Lege Entscheidungen in `logic.py` ab und decke sie mit Tests ab. Halte
   `manager.py` dünn.
 - Halte die Schlüssel von `en.json` und `de.json` identisch.

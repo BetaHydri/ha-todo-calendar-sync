@@ -12,8 +12,9 @@ flowchart TD
     B -- no --> Z[Skip, try again at the next trigger]
     B -- yes --> C[todo.get_items: open items]
     C --> D[Read the events from 60 days back to two years ahead]
-    D --> E[Plan: delete, update or create]
+    D --> E[Plan the all-day events: delete, update or create]
     E --> F[Apply the plan through the calendar entity]
+    F --> G[Plan and apply the events at the due times]
 ```
 
 ## Triggers
@@ -66,6 +67,10 @@ by time, then the rest in list order. A time with a time zone is converted to
 the Home Assistant time zone. The marker reads `overdue since` in English and
 `überfällig seit` in German, other languages use the English text.
 
+The last row applies while **Carry overdue items over to today** is on. With it
+off, an item whose day has passed stays in the event of its due day until it is
+done.
+
 ## Events at the due time
 
 An item with a due time also gets an event at that time, named like the item,
@@ -89,8 +94,10 @@ update. Removing the entry removes the storage file, the events stay.
 ## What gets changed
 
 The integration looks at the events from 60 days back until two years ahead,
-or until the latest due day if that is later. It handles only events whose
-summary matches `<title> (<number>)` exactly. Then it plans for every day:
+or until the latest due day if that is later. With **Carry overdue items over
+to today** off it looks back to the oldest due day if that is earlier. It
+handles only all-day events whose summary matches `<title> (<number>)` exactly.
+Then it plans for every day:
 
 - Items and no event: create the event.
 - Items and an event: update it in place if the summary or the description

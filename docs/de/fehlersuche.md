@@ -28,7 +28,8 @@ Typische Zeilen:
 
 ```text
 todo.einkaufsliste changed from 1 to 2, rebuilding in 60.0 s
-todo.einkaufsliste: 2 open items, plan Plan(delete=(), update=('abc', ...), create=None)
+todo.einkaufsliste: 2 open items, plan Plan(delete=(), update=((...),), create=())
+todo.einkaufsliste: timed plan TimedPlan(delete=(), update=(), create=(), forget=())
 Calendar calendar.home is not available, skipping
 ```
 
@@ -67,10 +68,11 @@ Calendar.
 
 ### Der Termin ändert sich nach dem Umbenennen eines Eintrags nicht
 
-Der Trigger beobachtet die Anzahl offener Einträge. Ein Umbenennen lässt die
-Anzahl gleich, daher startet keine Aktualisierung. Der nächste Nachtlauf oder
-die nächste Änderung der Anzahl aktualisiert den Termin. Führe
-`todo_local_calendar_sync.rebuild` aus, um es zu erzwingen.
+Der Trigger beobachtet die Anzahl offener Einträge. Ein Umbenennen oder ein
+neues Fälligkeitsdatum oder eine neue Uhrzeit lässt die Anzahl gleich, daher
+startet keine Aktualisierung. Der nächste Nachtlauf oder die nächste Änderung
+der Anzahl aktualisiert den Termin. Führe `todo_local_calendar_sync.rebuild`
+aus, um es zu erzwingen.
 
 ### Alte Termine häufen sich an
 
@@ -83,9 +85,38 @@ die nächste Änderung der Anzahl aktualisiert den Termin. Führe
 
 ### Ein manueller Termin wurde gelöscht
 
-Es werden nur Termine mit exakt dem Namen `<Titel> (<Zahl>)` gelöscht. Nennst
-du einen manuellen Termin so, zum Beispiel `Einkaufsliste (1)`, behandelt die
-Bereinigung ihn als eigenen. Wähle einen anderen Namen.
+Die Integration löscht nur zwei Arten von Terminen. Erstens ganztägige Termine
+mit exakt dem Namen `<Titel> (<Zahl>)`. Nennst du einen manuellen ganztägigen
+Termin so, zum Beispiel `Einkaufsliste (1)`, behandelt die Bereinigung ihn als
+eigenen. Wähle einen anderen Namen. Zweitens die Termine zur Uhrzeit, die die
+Integration selbst angelegt hat. Sie findet sie über ihre gespeicherte
+Zuordnung und nie über den Namen.
+
+### Ein Eintrag mit Uhrzeit hat keinen Termin zu dieser Uhrzeit
+
+- Unterstützt die Liste Fälligkeiten? Die eingebaute Einkaufsliste (Shopping
+  list) tut das nicht, nutze eine Liste wie Local To-do.
+- Hat der Eintrag eine Uhrzeit? Ein Eintrag nur mit Datum erscheint im
+  ganztägigen Termin dieses Tages und bekommt keinen Termin zur Uhrzeit.
+- Sind **Einträge an ihrem Fälligkeitstag anzeigen** und **Termin für Einträge
+  mit Fälligkeitszeit anlegen** eingeschaltet?
+- Ist der Eintrag überfällig? Bei eingeschaltetem **Überfällige Einträge auf
+  heute mitnehmen** erscheint er nur im ganztägigen Termin von heute.
+- Hast du nur die Uhrzeit geändert? Führe `todo_local_calendar_sync.rebuild`
+  aus.
+
+### Ein Termin zur Uhrzeit ist zurückgekommen oder meine Änderung ist weg
+
+Die Integration verwaltet diese Termine. Sie legt einen von dir gelöschten neu
+an und überschreibt deine Änderung bei der nächsten Aktualisierung. Erledige
+den Eintrag oder schalte **Termin für Einträge mit Fälligkeitszeit anlegen**
+aus, um das zu beenden. Nutze für alles, was du von Hand ändern willst, einen
+separaten Termin im Kalender.
+
+### Ein überfälliger Eintrag fehlt im Termin von heute
+
+**Überfällige Einträge auf heute mitnehmen** ist ausgeschaltet. Der Eintrag
+bleibt an seinem Fälligkeitstag, bis du ihn erledigst.
 
 ### Die Beschreibung ist leer
 

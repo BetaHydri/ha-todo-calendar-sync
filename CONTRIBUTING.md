@@ -44,8 +44,9 @@ restart Home Assistant and enable debug logging for the integration.
 
 ## Guidelines
 
-- Keep the deletion rule strict. The integration must delete only events named
-  exactly `<title> (<number>)`.
+- Keep the deletion rule strict. The integration must delete only all-day
+  events named exactly `<title> (<number>)` and the events at a due time that
+  it stored itself.
 - Put decisions into `logic.py` and cover them with tests. Keep `manager.py`
   thin.
 - Keep the keys of `en.json` and `de.json` identical.

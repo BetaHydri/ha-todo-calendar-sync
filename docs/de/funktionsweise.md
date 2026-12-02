@@ -12,8 +12,9 @@ flowchart TD
     B -- nein --> Z[Überspringen, beim nächsten Trigger erneut]
     B -- ja --> C[todo.get_items: offene Einträge]
     C --> D[Termine von 60 Tagen zurück bis zwei Jahre voraus lesen]
-    D --> E[Plan: löschen, aktualisieren oder anlegen]
+    D --> E[Plan der ganztägigen Termine: löschen, aktualisieren oder anlegen]
     E --> F[Plan über die Kalender-Entität ausführen]
+    F --> G[Termine zur Uhrzeit planen und ausführen]
 ```
 
 ## Trigger
@@ -68,6 +69,10 @@ mit Zeitzone wird in die Zeitzone von Home Assistant umgerechnet. Der Hinweis
 lautet `überfällig seit` auf Deutsch und `overdue since` auf Englisch, andere
 Sprachen nutzen den englischen Text.
 
+Die letzte Zeile gilt, solange **Überfällige Einträge auf heute mitnehmen** an
+ist. Ist die Option aus, bleibt ein Eintrag, dessen Tag vorbei ist, im Termin
+seines Fälligkeitstags, bis er erledigt ist.
+
 ## Termine zur Fälligkeitszeit
 
 Ein Eintrag mit Fälligkeitszeit bekommt zusätzlich einen Termin zu dieser
@@ -93,9 +98,11 @@ entfernt, die Termine bleiben.
 ## Was geändert wird
 
 Die Integration betrachtet die Termine von 60 Tagen zurück bis zwei Jahre
-voraus, oder bis zum spätesten Fälligkeitstag, wenn der später liegt. Sie
-behandelt nur Termine, deren Titel exakt auf `<Titel> (<Zahl>)` passt. Dann
-plant sie für jeden Tag:
+voraus, oder bis zum spätesten Fälligkeitstag, wenn der später liegt. Ist
+**Überfällige Einträge auf heute mitnehmen** aus, schaut sie bis zum ältesten
+Fälligkeitstag zurück, wenn der früher liegt. Sie behandelt nur ganztägige
+Termine, deren Titel exakt auf `<Titel> (<Zahl>)` passt. Dann plant sie für
+jeden Tag:
 
 - Einträge und kein Termin: Den Termin anlegen.
 - Einträge und ein Termin: Ihn an Ort und Stelle aktualisieren, wenn Titel oder

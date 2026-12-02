@@ -95,8 +95,9 @@ manuelle Installation und jeden Schritt im Detail.
 ## Bekannte Grenzen
 
 - Der Zustand einer Todo-Entität ist die Anzahl offener Einträge. Ein Eintrag,
-  der nur umbenannt wird, löst keine Aktualisierung aus. Der nächste Nachtlauf
-  oder die nächste Änderung der Anzahl übernimmt ihn. Die Aktion
+  der nur umbenannt wird oder nur ein neues Fälligkeitsdatum oder eine neue
+  Uhrzeit bekommt, löst keine Aktualisierung aus. Der nächste Nachtlauf oder die
+  nächste Änderung der Anzahl übernimmt ihn. Die Aktion
   `todo_local_calendar_sync.rebuild` aktualisiert alle Termine auf einmal.
 - Unterstützt wird nur der Local Calendar.
 - Fälligkeiten brauchen eine Liste, die sie unterstützt, etwa Local To-do. Die

@@ -90,9 +90,9 @@ installation and every step in detail.
 
 ## Known limits
 
-- The state of a to-do entity is the number of open items. Renaming an item
-  without changing the count does not trigger an update. The next nightly run
-  or the next count change picks it up. The action
+- The state of a to-do entity is the number of open items. Renaming an item or
+  changing its due date or time without changing the count does not trigger an
+  update. The next nightly run or the next count change picks it up. The action
   `todo_local_calendar_sync.rebuild` updates all events at once.
 - Only the Local Calendar is supported.
 - Due dates need a list that supports them, such as Local To-do. The built-in

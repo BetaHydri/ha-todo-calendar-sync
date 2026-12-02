@@ -26,7 +26,8 @@ Typical lines:
 
 ```text
 todo.shopping changed from 1 to 2, rebuilding in 60.0 s
-todo.shopping: 2 open items, plan Plan(delete=(), update=('abc', ...), create=None)
+todo.shopping: 2 open items, plan Plan(delete=(), update=((...),), create=())
+todo.shopping: timed plan TimedPlan(delete=(), update=(), create=(), forget=())
 Calendar calendar.home is not available, skipping
 ```
 
@@ -63,9 +64,10 @@ supported.
 
 ### The event does not update after renaming an item
 
-The trigger watches the number of open items. A rename keeps the number, so no
-update starts. The next nightly run or the next count change updates the
-event. Run `todo_local_calendar_sync.rebuild` to force it.
+The trigger watches the number of open items. A rename, or a new due date or
+time, keeps the number, so no update starts. The next nightly run or the next
+count change updates the event. Run `todo_local_calendar_sync.rebuild` to
+force it.
 
 ### Old events pile up
 
@@ -78,9 +80,36 @@ event. Run `todo_local_calendar_sync.rebuild` to force it.
 
 ### A manual event was deleted
 
-Only events named exactly `<title> (<number>)` are deleted. If you name a
-manual event like that, for example `Shopping list (1)`, the cleanup treats it
-as its own. Choose a different name.
+The integration deletes only two kinds of events. The first are all-day events
+named exactly `<title> (<number>)`. If you name a manual all-day event like
+that, for example `Shopping list (1)`, the cleanup treats it as its own.
+Choose a different name. The second are the events at a due time that the
+integration created itself, it finds them through its stored link and never by
+name.
+
+### An item with a due time has no event at that time
+
+- Does the list support due dates? The built-in Shopping list does not, use a
+  list such as Local To-do.
+- Does the item have a time? An item with a date only appears in the all-day
+  event of that day and gets no event at a time.
+- Are **Show items on their due date** and **Create an event for items with a
+  due time** switched on?
+- Is the item overdue? With **Carry overdue items over to today** on, it
+  appears in today's all-day event only.
+- Did you only change the time? Run `todo_local_calendar_sync.rebuild`.
+
+### An event at a due time came back or my edit is gone
+
+The integration manages these events. It creates one again that you deleted
+and overwrites your edit at the next update. Complete the item or switch
+**Create an event for items with a due time** off to stop this. Use a separate
+event in the calendar for anything you want to edit by hand.
+
+### An overdue item is not in today's event
+
+**Carry overdue items over to today** is switched off. The item stays on its
+due day until you complete it.
 
 ### The description is empty
 
