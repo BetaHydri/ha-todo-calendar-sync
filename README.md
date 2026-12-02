@@ -14,6 +14,22 @@ in the user interface. It needs no scripts, no YAML and no access tokens.
 [add-badge]: https://my.home-assistant.io/badges/config_flow_start.svg
 [add-link]: https://my.home-assistant.io/redirect/config_flow_start/?domain=todo_local_calendar_sync
 
+## Screenshots
+
+The open items of a to-do list on the left become an all-day event in the
+Calendar on the right. The event title shows the number of open items, the
+description lists them. The screenshots show the German user interface.
+
+| To-do list                                         | Calendar event                                           |
+|:---------------------------------------------------|:---------------------------------------------------------|
+| ![The to-do list Einkaufsliste with two open items and six completed items](images/todo-list.png) | ![The event Einkaufen (2) in the calendar with the two open items in its description](images/calendar-event.png) |
+
+Every list is one entry of the integration, each with its own options:
+
+| Entries per list                                   | Options of an entry                                      |
+|:---------------------------------------------------|:---------------------------------------------------------|
+| ![The integration page with four entries: Battery Issues, Contact Issues, Einkaufen and Zigbee Issues](images/integration-entries.png) | ![The options dialog of the entry Battery Issues](images/options.png) |
+
 ## What it does
 
 A to-do list with three open items appears in the calendar like this:

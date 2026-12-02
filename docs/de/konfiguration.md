@@ -23,6 +23,8 @@ Kalender schon verwendet.
 Öffne **Einstellungen** > **Geräte & Dienste** > **To-do Local Calendar Sync**
 und wähle beim Eintrag der Liste **Konfigurieren**. Eine Änderung wirkt sofort.
 
+![Der Optionen-Dialog eines Eintrags](../../images/options.png)
+
 | Option                                      | Standard   | Beschreibung                |
 |:--------------------------------------------|:-----------|:----------------------------|
 | Termintitel                                 | bei Einrichtung | Name des Termins       |

@@ -39,6 +39,8 @@ the next trigger.
 
 There is one event for each day that has open items.
 
+![An all-day event with the number of open items in the title and the items in the description](../../images/calendar-event.png)
+
 | Field       | Value                                                     |
 |:------------|:----------------------------------------------------------|
 | Summary     | `<title> (<number of items of that day>)`                 |

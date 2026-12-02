@@ -40,6 +40,8 @@ Aktualisierung und versucht es beim nächsten Trigger erneut.
 
 Für jeden Tag mit offenen Einträgen gibt es einen Termin.
 
+![Ein ganztägiger Termin mit der Anzahl der offenen Einträge im Titel und den Einträgen in der Beschreibung](../../images/calendar-event.png)
+
 | Feld         | Wert                                                       |
 |:-------------|:-----------------------------------------------------------|
 | Titel        | `<Titel> (<Anzahl der Einträge dieses Tages>)`             |

@@ -15,6 +15,23 @@ kein YAML und keine Zugriffstokens.
 [add-badge]: https://my.home-assistant.io/badges/config_flow_start.svg
 [add-link]: https://my.home-assistant.io/redirect/config_flow_start/?domain=todo_local_calendar_sync
 
+## Screenshots
+
+Die offenen Einträge einer Todo-Liste (links) werden zu einem ganztägigen
+Termin im Kalender (rechts). Der Titel des Termins zeigt die Anzahl der offenen
+Einträge, die Beschreibung listet sie auf.
+
+| Todo-Liste                                         | Termin im Kalender                                       |
+|:---------------------------------------------------|:---------------------------------------------------------|
+| ![Die Todo-Liste Einkaufsliste mit zwei offenen und sechs erledigten Einträgen](images/todo-list.png) | ![Der Termin Einkaufen (2) im Kalender mit den zwei offenen Einträgen in der Beschreibung](images/calendar-event.png) |
+
+Jede Liste ist ein eigener Eintrag der Integration, jeweils mit eigenen
+Optionen:
+
+| Einträge pro Liste                                 | Optionen eines Eintrags                                  |
+|:---------------------------------------------------|:---------------------------------------------------------|
+| ![Die Integrationsseite mit vier Einträgen: Battery Issues, Contact Issues, Einkaufen und Zigbee Issues](images/integration-entries.png) | ![Der Optionen-Dialog des Eintrags Battery Issues](images/options.png) |
+
 ## Was es macht
 
 Eine Todo-Liste mit drei offenen Einträgen erscheint im Kalender so:

@@ -50,7 +50,10 @@ Starte danach Home Assistant neu.
 4. Wähle **Absenden**.
 
 Die Integration startet sofort. Hat die Liste offene Einträge, erscheint der
-Termin gleich im Kalender.
+Termin gleich im Kalender. Jede Liste ist ein eigener Eintrag auf der
+Integrationsseite:
+
+![Die Integrationsseite mit einem Eintrag pro Liste](../../images/integration-entries.png)
 
 ## Schritt 3: Ergebnis prüfen
 
@@ -58,6 +61,10 @@ Füge der Liste einen Eintrag hinzu und warte die Beruhigungszeit ab (Standard:
 eine Minute). Im Kalender erscheint ein ganztägiger Termin `<Titel> (1)` für
 heute, der Eintrag steht in der Beschreibung. Erledige den Eintrag, und der
 Termin verschwindet.
+
+![Die Todo-Liste Einkaufsliste mit zwei offenen Einträgen](../../images/todo-list.png)
+
+![Der passende ganztägige Termin Einkaufen (2) im Kalender](../../images/calendar-event.png)
 
 Um alle Termine sofort zu aktualisieren, führe die Aktion
 `todo_local_calendar_sync.rebuild` unter **Entwicklerwerkzeuge** > **Aktionen**

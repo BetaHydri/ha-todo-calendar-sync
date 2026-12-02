@@ -23,6 +23,8 @@ Open **Settings** > **Devices & services** > **To-do Local Calendar Sync**,
 then select **Configure** at the entry of the list. A change takes effect at
 once.
 
+![The options dialog of an entry](../../images/options.png)
+
 | Option                               | Default    | Description                    |
 |:-------------------------------------|:-----------|:-------------------------------|
 | Event title                          | at setup   | Name of the event              |

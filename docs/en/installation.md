@@ -45,13 +45,19 @@ Then restart Home Assistant.
 4. Select **Submit**.
 
 The integration starts at once. If the list has open items, the event appears
-in the calendar right away.
+in the calendar right away. Every list is one entry on the integration page:
+
+![The integration page with one entry per list](../../images/integration-entries.png)
 
 ## Step 3: Check the result
 
 Add an item to the list and wait for the settle time (one minute by default).
 The calendar shows an all-day event `<title> (1)` for today, with the item in
 its description. Complete the item and the event disappears.
+
+![The to-do list Einkaufsliste with two open items](../../images/todo-list.png)
+
+![The matching all-day event Einkaufen (2) in the calendar](../../images/calendar-event.png)
 
 To update all events immediately, run the action
 `todo_local_calendar_sync.rebuild` under **Developer tools** > **Actions**.
