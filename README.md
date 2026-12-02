@@ -5,9 +5,9 @@
 [![Open this repository in the Home Assistant Marketplace.][market-badge]][market-link]
 [![Add the integration to your Home Assistant instance.][add-badge]][add-link]
 
-Show the open items of a Home Assistant to-do list as one all-day event in a
-Local Calendar. Add the integration once per list in the user interface. It
-needs no scripts, no YAML and no access tokens.
+Show the open items of a Home Assistant to-do list as all-day events in a
+Local Calendar, on their due date or today. Add the integration once per list
+in the user interface. It needs no scripts, no YAML and no access tokens.
 
 [market-badge]: https://my.home-assistant.io/badges/hacs_repository.svg
 [market-link]: https://my.home-assistant.io/redirect/hacs_repository/?owner=BetaHydri&repository=ha-todo-calendar-sync&category=integration
@@ -28,10 +28,21 @@ Shopping list (3)        all-day event, today
 Complete one item and the event becomes `Shopping list (2)`. Complete the last
 one and the event is gone.
 
+Give an item a due date or time and it appears in the event of that day
+instead, with the time in front:
+
+```text
+Shopping list (1)        all-day event, 3 December 2027
+- 20:30 Buy bread
+```
+
 ## Features
 
-- One all-day event per list, named `<title> (<number of open items>)`, with
-  the items in the description.
+- All-day events per list, named `<title> (<number of items>)`, with the items
+  in the description.
+- Due dates: an item with a due date or time appears in the event of that
+  day, with the time in front. Items without one, and overdue items with their
+  original date, appear in today's event.
 - Updates shortly after the list changes and every night, so open items move
   to the current day. The event is updated in place.
 - Optional history: keep the events of past days instead of deleting them.
@@ -74,7 +85,9 @@ installation and every step in detail.
   without changing the count does not trigger an update. The next nightly run
   or the next count change picks it up. The action
   `todo_local_calendar_sync.rebuild` updates all events at once.
-- Version 0.1 supports the Local Calendar only.
+- Only the Local Calendar is supported.
+- Due dates need a list that supports them, such as Local To-do. The built-in
+  Shopping list does not, so all its items appear in today's event.
 
 More in the [design decisions](docs/en/design-decisions.md).
 

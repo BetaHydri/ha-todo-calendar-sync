@@ -32,10 +32,28 @@ to fill in, which is easy to get wrong.
 The event is named `<title> (<number>)`. The title defaults to the name of the
 list and is stored at setup. The integration deletes only events whose summary
 matches `^<title> \(\d+\)$`. The search window reaches 60 days back and until
-the day after tomorrow. Manual events and events of other lists stay.
+two years ahead, or until the latest due day. Manual events and events of other
+lists stay.
 
 The setup refuses a title that another list already uses in the same calendar,
 because the two lists would delete each other's events.
+
+## Due dates from the native field
+
+The to-do list stores a due date, or a due date and time, for each item. The
+integration uses these fields and does not read dates from the item text. Free
+text such as `20:30 03.12.2027 Buy bread` needs parsing rules for every
+language and format, and a wrong guess silently puts an item on the wrong day.
+The native field is checked by Home Assistant, shown by the to-do card and set
+by apps and voice assistants.
+
+The calendar shows one all-day event per day, with the time in front of the
+item in the description. A timed event for every item would need an identity
+per item, which the integration does not store. One event per day keeps the
+lifecycle simple: the integration finds its events by name and day.
+
+An overdue open item moves to today's event with its original date, so it stays
+visible until it is done. A past event would hide it.
 
 ## Direct use of the calendar entity
 
@@ -50,7 +68,10 @@ is why the minimum version is pinned to the tested release.
 - The state of a to-do entity is the number of open items. A rename without a
   count change triggers nothing until the next nightly run, the next count
   change or the action `todo_local_calendar_sync.rebuild`.
-- Only the Local Calendar is supported in version 0.1.
+- The same holds for a change of only the due date of an item.
+- Due dates work only with lists that support them. The built-in Shopping list
+  does not.
+- Only the Local Calendar is supported.
 - Removing an entry leaves its events in the calendar.
 
 ## Roadmap

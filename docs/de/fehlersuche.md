@@ -51,8 +51,8 @@ wenn du den Kalender entfernt oder umbenannt hast.
 
 ### Das Protokoll meldet: Calendar ... cannot create, update and delete events
 
-Der Kalender unterstützt nicht alle drei. Version 0.1 unterstützt nur den
-Local Calendar.
+Der Kalender unterstützt nicht alle drei. Unterstützt wird nur der Local
+Calendar.
 
 ### Es erscheint kein Termin
 

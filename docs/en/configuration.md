@@ -30,6 +30,7 @@ once.
 | Carry open items over to the new day | on         | Update every night             |
 | Delete events of past days           | on         | Off keeps the events as a history |
 | List the items in the description    | on         | Off leaves the description empty |
+| Show items on their due date         | on         | Items appear in the event of their due day |
 | Daily rebuild time                   | `00:05:00` | Used when carrying items over is on |
 | Settle time                          | 60 seconds | The count must stay unchanged this long first |
 
@@ -44,6 +45,34 @@ items in a row.
 `todo_local_calendar_sync.rebuild` updates the events of all lists now. Use it
 under **Developer tools** > **Actions** to test a setup, or in your own
 automations.
+
+## Due dates
+
+Set a due date, or a due date and time, on an item in the to-do list. The item
+then appears in the event of that day, with the time in front:
+
+```text
+Shopping list (2)        all-day event, 3 December 2027
+- 20:30 Buy bread
+- Gift
+```
+
+The integration reads the due field of the item. It does not read dates from
+the text of the item. The list must support due dates. The Local To-do list
+does, the built-in Shopping list does not, so all its items stay in today's
+event. Items without a due date stay in today's event as well. An open item
+whose due day has passed moves to today's event and shows the original date:
+
+```text
+- Buy bread (overdue since 2026-12-01 20:30)
+```
+
+Switch **Show items on their due date** off to put every item into today's
+event.
+
+A change of only the due date leaves the number of open items the same, so it
+triggers no update. The next count change, the nightly run or the action
+`todo_local_calendar_sync.rebuild` picks it up.
 
 ## Typical setups
 

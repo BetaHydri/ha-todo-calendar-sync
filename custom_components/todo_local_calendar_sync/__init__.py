@@ -1,4 +1,4 @@
-"""To-do Local Calendar Sync: show open to-do items as an all-day event."""
+"""To-do Local Calendar Sync: show open to-do items as all-day events."""
 from __future__ import annotations
 
 import logging

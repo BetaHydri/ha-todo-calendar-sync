@@ -11,7 +11,7 @@ flowchart TD
     A[Trigger: list changed, nightly time, start or action] --> B{List and calendar available?}
     B -- no --> Z[Skip, try again at the next trigger]
     B -- yes --> C[todo.get_items: open items]
-    C --> D[Read the events of the last 60 days up to tomorrow]
+    C --> D[Read the events from 60 days back to two years ahead]
     D --> E[Plan: delete, update or create]
     E --> F[Apply the plan through the calendar entity]
 ```
@@ -36,30 +36,49 @@ the next trigger.
 
 ## The event
 
+There is one event for each day that has open items.
+
 | Field       | Value                                                     |
 |:------------|:----------------------------------------------------------|
-| Summary     | `<title> (<number of open items>)`                        |
-| Start       | Today, all-day                                            |
-| End         | Tomorrow (the end date of all-day events is exclusive)    |
-| Description | One `- <item>` line per open item, empty if switched off  |
+| Summary     | `<title> (<number of items of that day>)`                 |
+| Start       | The day of the items, all-day                             |
+| End         | The next day (the end date of all-day events is exclusive) |
+| Description | One `- <item>` line per item, empty if switched off       |
 
-The date is today in the Home Assistant time zone, so after the nightly run the
-event sits on the new day.
+The days are in the Home Assistant time zone, so after the nightly run the
+items without a due date sit in the event of the new day.
+
+## Due dates
+
+With **Show items on their due date** on, the integration reads the due date
+or due time that the to-do list stores for each open item. It does not read
+dates from the text of the item.
+
+| Item                | Appears in         | Line                                      |
+|:--------------------|:-------------------|:------------------------------------------|
+| No due date         | Today's event      | `- Milk`                                  |
+| Due date, no time   | Event of that day  | `- Milk`                                  |
+| Due date and time   | Event of that day  | `- 20:30 Milk`                            |
+| Due day has passed  | Today's event      | `- Milk (overdue since 2026-12-01 20:30)` |
+
+In one event the overdue items come first, then the items with a time sorted
+by time, then the rest in list order. A time with a time zone is converted to
+the Home Assistant time zone. The marker reads `overdue since` in English and
+`überfällig seit` in German, other languages use the English text.
 
 ## What gets changed
 
-The integration looks at the events from 60 days back until the day after
-tomorrow and handles only events whose summary matches `<title> (<number>)`
-exactly. Then it plans:
+The integration looks at the events from 60 days back until two years ahead,
+or until the latest due day if that is later. It handles only events whose
+summary matches `<title> (<number>)` exactly. Then it plans for every day:
 
-- No open items: delete today's event.
-- Open items and no event for today: create it.
-- Open items and an event for today: update it in place if the summary or the
-  description differs, otherwise leave it alone. Duplicates of today are
-  deleted.
+- Items and no event: create the event.
+- Items and an event: update it in place if the summary or the description
+  differs, otherwise leave it alone. Duplicates of the day are deleted.
+- No items and an event: delete it. This also removes the event of a day whose
+  items were completed or got another due date.
 - Events of earlier days: delete them. With **Delete events of past days** off
   they stay.
-- Events of later days: never touched.
 
 Manual events and events of other lists stay, because the name is matched in
 full.
@@ -68,7 +87,7 @@ full.
 
 The integration reads the list with the `todo.get_items` action and talks to
 the calendar entity directly. It needs no script, no `shell_command` and no
-access token. Version 0.1 uses the Local Calendar, which can create, update and
+access token. It works with the Local Calendar, which can create, update and
 delete events. If a calendar cannot do all three, the integration logs a
 warning and does nothing.
 

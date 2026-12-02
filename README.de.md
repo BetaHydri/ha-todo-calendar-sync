@@ -5,10 +5,10 @@
 [![Öffne dieses Repository im Home-Assistant-Marketplace.][market-badge]][market-link]
 [![Füge die Integration deiner Home-Assistant-Instanz hinzu.][add-badge]][add-link]
 
-Zeigt die offenen Einträge einer Home-Assistant-Todo-Liste als einen
-ganztägigen Termin in einem Local Calendar. Du fügst die Integration pro Liste
-in der Oberfläche hinzu. Sie braucht keine Skripte, kein YAML und keine
-Zugriffstokens.
+Zeigt die offenen Einträge einer Home-Assistant-Todo-Liste als ganztägige
+Termine in einem Local Calendar, an ihrem Fälligkeitstag oder heute. Du fügst
+die Integration pro Liste in der Oberfläche hinzu. Sie braucht keine Skripte,
+kein YAML und keine Zugriffstokens.
 
 [market-badge]: https://my.home-assistant.io/badges/hacs_repository.svg
 [market-link]: https://my.home-assistant.io/redirect/hacs_repository/?owner=BetaHydri&repository=ha-todo-calendar-sync&category=integration
@@ -29,10 +29,22 @@ Einkaufsliste (3)        ganztägiger Termin, heute
 Erledigst du einen Eintrag, heißt der Termin `Einkaufsliste (2)`. Ist der
 letzte erledigt, verschwindet der Termin.
 
+Gibst du einem Eintrag ein Fälligkeitsdatum oder eine Uhrzeit, erscheint er
+stattdessen im Termin dieses Tages, mit der Uhrzeit vorn:
+
+```text
+Einkaufsliste (1)        ganztägiger Termin, 3. Dezember 2027
+- 20:30 Brot kaufen
+```
+
 ## Funktionen
 
-- Ein ganztägiger Termin pro Liste, benannt `<Titel> (<Anzahl offener
-  Einträge>)`, mit den Einträgen in der Beschreibung.
+- Ganztägige Termine pro Liste, benannt `<Titel> (<Anzahl der Einträge>)`, mit
+  den Einträgen in der Beschreibung.
+- Fälligkeit: Ein Eintrag mit Fälligkeitsdatum oder -zeit erscheint im Termin
+  dieses Tages, mit der Uhrzeit vorn. Einträge ohne Fälligkeit und
+  überfällige Einträge mit ihrem ursprünglichen Datum erscheinen im Termin von
+  heute.
 - Aktualisierung kurz nach einer Listenänderung und jede Nacht, damit offene
   Einträge auf den aktuellen Tag wandern. Der Termin wird an Ort und Stelle
   aktualisiert.
@@ -76,7 +88,10 @@ manuelle Installation und jeden Schritt im Detail.
   der nur umbenannt wird, löst keine Aktualisierung aus. Der nächste Nachtlauf
   oder die nächste Änderung der Anzahl übernimmt ihn. Die Aktion
   `todo_local_calendar_sync.rebuild` aktualisiert alle Termine auf einmal.
-- Version 0.1 unterstützt nur den Local Calendar.
+- Unterstützt wird nur der Local Calendar.
+- Fälligkeiten brauchen eine Liste, die sie unterstützt, etwa Local To-do. Die
+  eingebaute Einkaufsliste (Shopping list) tut das nicht, daher erscheinen
+  alle ihre Einträge im Termin von heute.
 
 Mehr dazu in den [Entwurfsentscheidungen](docs/de/entwurfsentscheidungen.md).
 

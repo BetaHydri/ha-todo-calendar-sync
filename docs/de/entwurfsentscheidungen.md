@@ -33,12 +33,31 @@ falsch ausfüllt.
 Der Termin heißt `<Titel> (<Zahl>)`. Der Titel ist standardmäßig der Name der
 Liste und wird bei der Einrichtung gespeichert. Die Integration löscht nur
 Termine, deren Titel auf `^<Titel> \(\d+\)$` passt. Das Suchfenster reicht 60
-Tage zurück und bis zum Tag nach morgen. Manuelle Termine und Termine anderer
-Listen bleiben.
+Tage zurück und bis zwei Jahre voraus, oder bis zum spätesten Fälligkeitstag.
+Manuelle Termine und Termine anderer Listen bleiben.
 
 Die Einrichtung lehnt einen Titel ab, den eine andere Liste im selben Kalender
 schon verwendet, weil die beiden Listen sonst die Termine der jeweils anderen
 löschen würden.
+
+## Fälligkeit aus dem nativen Feld
+
+Die Todo-Liste speichert für jeden Eintrag ein Fälligkeitsdatum oder ein
+Datum mit Uhrzeit. Die Integration nutzt diese Felder und liest keine Daten aus
+dem Text des Eintrags. Freier Text wie `20:30 03.12.2027 Brot kaufen` bräuchte
+Parse-Regeln für jede Sprache und jedes Format, und ein falscher Treffer legt
+einen Eintrag unbemerkt auf den falschen Tag. Das native Feld prüft Home
+Assistant, die Todo-Karte zeigt es, und Apps und Sprachassistenten setzen es.
+
+Der Kalender zeigt einen ganztägigen Termin pro Tag, mit der Uhrzeit vor dem
+Eintrag in der Beschreibung. Ein Termin mit Uhrzeit pro Eintrag bräuchte eine
+Identität pro Eintrag, die die Integration nicht speichert. Ein Termin pro Tag
+hält den Lebenszyklus einfach: Die Integration findet ihre Termine an Titel und
+Tag.
+
+Ein überfälliger offener Eintrag wandert mit seinem ursprünglichen Datum in
+den Termin von heute und bleibt so sichtbar, bis er erledigt ist. Ein Termin
+in der Vergangenheit würde ihn verstecken.
 
 ## Direkte Nutzung der Kalender-Entität
 
@@ -55,7 +74,10 @@ Version festgelegt.
   ohne Änderung der Anzahl löst nichts aus, bis der nächste Nachtlauf, die
   nächste Änderung der Anzahl oder die Aktion
   `todo_local_calendar_sync.rebuild` kommt.
-- Version 0.1 unterstützt nur den Local Calendar.
+- Dasselbe gilt für eine Änderung nur des Fälligkeitsdatums eines Eintrags.
+- Fälligkeiten funktionieren nur mit Listen, die sie unterstützen. Die
+  eingebaute Einkaufsliste (Shopping list) tut das nicht.
+- Unterstützt wird nur der Local Calendar.
 - Beim Entfernen eines Eintrags bleiben seine Termine im Kalender.
 
 ## Fahrplan

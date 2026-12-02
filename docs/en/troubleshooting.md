@@ -49,8 +49,8 @@ renamed the calendar.
 
 ### The log says: Calendar ... cannot create, update and delete events
 
-The calendar does not support all three. Version 0.1 supports the Local
-Calendar only.
+The calendar does not support all three. Only the Local Calendar is
+supported.
 
 ### No event appears
 

@@ -27,6 +27,7 @@ from .const import (
     CONF_TITLE,
     CONF_TODO,
     CONF_UPDATE_ON_CHANGE,
+    CONF_USE_DUE,
     DEFAULT_OPTIONS,
     DOMAIN,
 )
@@ -132,6 +133,7 @@ class TodoCalendarSyncOptionsFlow(OptionsFlow):
                 vol.Required(CONF_DAILY_ROLLOVER): selector.BooleanSelector(),
                 vol.Required(CONF_DELETE_PAST): selector.BooleanSelector(),
                 vol.Required(CONF_SHOW_ITEMS): selector.BooleanSelector(),
+                vol.Required(CONF_USE_DUE): selector.BooleanSelector(),
                 vol.Required(CONF_ROLLOVER_TIME): selector.TimeSelector(),
                 vol.Required(CONF_SETTLE_SECONDS): selector.NumberSelector(
                     {

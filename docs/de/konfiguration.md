@@ -30,6 +30,7 @@ und wähle beim Eintrag der Liste **Konfigurieren**. Eine Änderung wirkt sofort
 | Offene Einträge auf den neuen Tag mitnehmen | an         | Aktualisierung jede Nacht   |
 | Termine vergangener Tage löschen            | an         | Aus behält die Termine als Verlauf |
 | Einträge in der Beschreibung auflisten      | an         | Aus lässt die Beschreibung leer |
+| Einträge an ihrem Fälligkeitstag anzeigen   | an         | Einträge erscheinen im Termin ihres Fälligkeitstags |
 | Zeit des Nachtlaufs                         | `00:05:00` | Gilt, wenn das Mitnehmen aktiv ist |
 | Beruhigungszeit                             | 60 Sekunden | Die Anzahl muss so lange unverändert bleiben |
 
@@ -44,6 +45,38 @@ Eintrag, wenn du mehrere Einträge hintereinander hinzufügst.
 `todo_local_calendar_sync.rebuild` aktualisiert die Termine aller Listen
 sofort. Nutze sie unter **Entwicklerwerkzeuge** > **Aktionen**, um eine
 Einrichtung zu testen, oder in eigenen Automationen.
+
+## Fälligkeitsdatum
+
+Setze bei einem Eintrag der Todo-Liste ein Fälligkeitsdatum oder ein Datum mit
+Uhrzeit. Der Eintrag erscheint dann im Termin dieses Tages, mit der Uhrzeit
+vorn:
+
+```text
+Einkaufsliste (2)        ganztägiger Termin, 3. Dezember 2027
+- 20:30 Brot kaufen
+- Geschenk
+```
+
+Die Integration liest das Fälligkeitsfeld des Eintrags. Daten im Text des
+Eintrags liest sie nicht. Die Liste muss Fälligkeiten unterstützen. Die
+Local-To-do-Liste kann das, die eingebaute Einkaufsliste (Shopping list) nicht,
+daher bleiben alle ihre Einträge im Termin von heute. Einträge ohne
+Fälligkeit bleiben ebenfalls im Termin von heute. Ein offener Eintrag, dessen
+Fälligkeitstag vorbei ist, wandert in den Termin von heute und zeigt das
+ursprüngliche Datum:
+
+```text
+- Brot kaufen (überfällig seit 2026-12-01 20:30)
+```
+
+Schalte **Einträge an ihrem Fälligkeitstag anzeigen** aus, um alle Einträge in
+den Termin von heute zu legen.
+
+Eine Änderung nur des Fälligkeitsdatums lässt die Anzahl offener Einträge
+gleich und löst daher keine Aktualisierung aus. Die nächste Änderung der
+Anzahl, der Nachtlauf oder die Aktion `todo_local_calendar_sync.rebuild`
+übernimmt sie.
 
 ## Typische Einrichtungen
 

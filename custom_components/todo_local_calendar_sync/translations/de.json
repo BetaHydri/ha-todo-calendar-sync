@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Todo-Liste mit einem Kalender synchronisieren",
-        "description": "Zeigt die offenen Einträge einer Todo-Liste als einen ganztägigen Termin in einem Local Calendar. Lege für jede Liste einen eigenen Eintrag an.",
+        "description": "Zeigt die offenen Einträge einer Todo-Liste als ganztägige Termine in einem Local Calendar, an ihrem Fälligkeitstag oder heute. Lege für jede Liste einen eigenen Eintrag an.",
         "data": {
           "todo_entity": "Todo-Liste",
           "calendar_entity": "Local Calendar",
@@ -33,6 +33,7 @@
           "daily_rollover": "Offene Einträge auf den neuen Tag mitnehmen",
           "delete_past_events": "Termine vergangener Tage löschen",
           "show_items": "Einträge in der Beschreibung auflisten",
+          "use_due_dates": "Einträge an ihrem Fälligkeitstag anzeigen",
           "rollover_time": "Zeit des Nachtlaufs",
           "settle_seconds": "Beruhigungszeit"
         },
@@ -42,6 +43,7 @@
           "daily_rollover": "Baut den Termin jede Nacht neu auf, damit die offenen Einträge auf den aktuellen Tag wandern.",
           "delete_past_events": "Schalte das aus, um die Termine früherer Tage als Verlauf zu behalten.",
           "show_items": "Schalte das aus, um die Beschreibung leer zu lassen.",
+          "use_due_dates": "Einträge mit Fälligkeitsdatum oder -zeit erscheinen im Termin dieses Tages, Einträge ohne im heutigen Termin. Überfällige Einträge wandern auf heute.",
           "rollover_time": "Gilt, wenn das Mitnehmen aktiv ist.",
           "settle_seconds": "Wie lange die Liste unverändert bleiben muss, bevor der Termin neu aufgebaut wird."
         }

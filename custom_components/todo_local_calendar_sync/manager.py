@@ -1,4 +1,4 @@
-"""Keeps one all-day calendar event per to-do list up to date."""
+"""Keeps the all-day calendar events of one to-do list up to date."""
 from __future__ import annotations
 
 import asyncio
@@ -44,10 +44,13 @@ from .const import (
     CONF_TITLE,
     CONF_TODO,
     CONF_UPDATE_ON_CHANGE,
+    CONF_USE_DUE,
     DEFAULT_OPTIONS,
+    LOOKAHEAD_DAYS,
     LOOKBACK_DAYS,
+    OVERDUE_LABELS,
 )
-from .logic import plan_changes
+from .logic import Item, parse_due, plan_changes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -160,7 +163,7 @@ class TodoCalendarSync:
             return None
         return entity
 
-    async def _async_open_items(self) -> list[str]:
+    async def _async_open_items(self) -> list[Item]:
         todo_id = self.config[CONF_TODO]
         response = await self.hass.services.async_call(
             "todo",
@@ -169,7 +172,11 @@ class TodoCalendarSync:
             blocking=True,
             return_response=True,
         )
-        return [str(item["summary"]) for item in response[todo_id]["items"]]
+        items = []
+        for raw in response[todo_id]["items"]:
+            due_day, due_time = parse_due(raw.get("due"), dt_util.as_local)
+            items.append(Item(str(raw["summary"]), due_day, due_time))
+        return items
 
     async def async_rebuild(self) -> None:
         """Bring the calendar in line with the open items of the list."""
@@ -196,11 +203,18 @@ class TodoCalendarSync:
 
         items = await self._async_open_items()
         today = dt_util.now().date()
+        end = today + timedelta(days=LOOKAHEAD_DAYS)
+        if config[CONF_USE_DUE]:
+            # A due day beyond the usual window still has to be searched.
+            due_days = [item.due_day for item in items if item.due_day]
+            if due_days:
+                end = max(end, date.fromisoformat(max(due_days)))
         events = await entity.async_get_events(
             self.hass,
             dt_util.start_of_local_day(today - timedelta(days=LOOKBACK_DAYS)),
-            dt_util.start_of_local_day(today + timedelta(days=2)),
+            dt_util.start_of_local_day(end + timedelta(days=1)),
         )
+        language = self.hass.config.language.split("-")[0]
         plan = plan_changes(
             [_event_to_dict(event) for event in events],
             config[CONF_TITLE],
@@ -208,28 +222,28 @@ class TodoCalendarSync:
             today.isoformat(),
             keep_past=not config[CONF_DELETE_PAST],
             show_items=config[CONF_SHOW_ITEMS],
+            use_due=config[CONF_USE_DUE],
+            overdue_label=OVERDUE_LABELS.get(language, OVERDUE_LABELS["en"]),
         )
         _LOGGER.debug("%s: %d open items, plan %s", config[CONF_TODO], len(items), plan)
 
         for uid in plan.delete:
             await entity.async_delete_event(uid)
-        if plan.update:
-            uid, summary, description = plan.update
+        for uid, day, summary, description in plan.update:
             await entity.async_update_event(
-                uid, self._event_data(today, summary, description)
+                uid, self._event_data(date.fromisoformat(day), summary, description)
             )
-        if plan.create:
-            summary, description = plan.create
-            data = self._event_data(today, summary, description)
+        for day, summary, description in plan.create:
+            data = self._event_data(date.fromisoformat(day), summary, description)
             if not description:
                 del data[EVENT_DESCRIPTION]
             await entity.async_create_event(**data)
 
     @staticmethod
-    def _event_data(today: date, summary: str, description: str) -> dict[str, Any]:
+    def _event_data(day: date, summary: str, description: str) -> dict[str, Any]:
         return {
             EVENT_SUMMARY: summary,
-            EVENT_START: today,
-            EVENT_END: today + timedelta(days=1),
+            EVENT_START: day,
+            EVENT_END: day + timedelta(days=1),
             EVENT_DESCRIPTION: description,
         }

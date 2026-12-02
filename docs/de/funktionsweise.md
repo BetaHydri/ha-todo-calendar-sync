@@ -11,7 +11,7 @@ flowchart TD
     A[Trigger: Liste geändert, Nachtzeit, Start oder Aktion] --> B{Liste und Kalender verfügbar?}
     B -- nein --> Z[Überspringen, beim nächsten Trigger erneut]
     B -- ja --> C[todo.get_items: offene Einträge]
-    C --> D[Termine der letzten 60 Tage bis morgen lesen]
+    C --> D[Termine von 60 Tagen zurück bis zwei Jahre voraus lesen]
     D --> E[Plan: löschen, aktualisieren oder anlegen]
     E --> F[Plan über die Kalender-Entität ausführen]
 ```
@@ -37,30 +37,52 @@ Aktualisierung und versucht es beim nächsten Trigger erneut.
 
 ## Der Termin
 
+Für jeden Tag mit offenen Einträgen gibt es einen Termin.
+
 | Feld         | Wert                                                       |
 |:-------------|:-----------------------------------------------------------|
-| Titel        | `<Titel> (<Anzahl offener Einträge>)`                      |
-| Beginn       | Heute, ganztägig                                           |
-| Ende         | Morgen (das Enddatum ganztägiger Termine ist exklusiv)     |
-| Beschreibung | Eine Zeile `- <Eintrag>` pro offenem Eintrag, leer wenn abgeschaltet |
+| Titel        | `<Titel> (<Anzahl der Einträge dieses Tages>)`             |
+| Beginn       | Der Tag der Einträge, ganztägig                            |
+| Ende         | Der Folgetag (das Enddatum ganztägiger Termine ist exklusiv) |
+| Beschreibung | Eine Zeile `- <Eintrag>` pro Eintrag, leer wenn abgeschaltet |
 
-Das Datum ist heute in der Zeitzone von Home Assistant, daher liegt der Termin
-nach dem Nachtlauf auf dem neuen Tag.
+Die Tage gelten in der Zeitzone von Home Assistant, daher liegen die Einträge
+ohne Fälligkeit nach dem Nachtlauf im Termin des neuen Tages.
+
+## Fälligkeitsdatum
+
+Mit **Einträge an ihrem Fälligkeitstag anzeigen** an liest die Integration das
+Fälligkeitsdatum oder die Fälligkeitszeit, die die Todo-Liste für jeden
+offenen Eintrag speichert. Daten im Text des Eintrags liest sie nicht.
+
+| Eintrag              | Erscheint in         | Zeile                                      |
+|:---------------------|:---------------------|:-------------------------------------------|
+| Ohne Fälligkeit      | Termin von heute     | `- Milch`                                  |
+| Datum, keine Zeit    | Termin dieses Tages  | `- Milch`                                  |
+| Datum und Zeit       | Termin dieses Tages  | `- 20:30 Milch`                            |
+| Tag ist vorbei       | Termin von heute     | `- Milch (überfällig seit 2026-12-01 20:30)` |
+
+In einem Termin stehen die überfälligen Einträge zuerst, dann die Einträge mit
+Uhrzeit nach Uhrzeit sortiert, dann der Rest in Listenreihenfolge. Eine Zeit
+mit Zeitzone wird in die Zeitzone von Home Assistant umgerechnet. Der Hinweis
+lautet `überfällig seit` auf Deutsch und `overdue since` auf Englisch, andere
+Sprachen nutzen den englischen Text.
 
 ## Was geändert wird
 
-Die Integration betrachtet die Termine von 60 Tagen zurück bis zum Tag nach
-morgen und behandelt nur Termine, deren Titel exakt auf `<Titel> (<Zahl>)`
-passt. Dann plant sie:
+Die Integration betrachtet die Termine von 60 Tagen zurück bis zwei Jahre
+voraus, oder bis zum spätesten Fälligkeitstag, wenn der später liegt. Sie
+behandelt nur Termine, deren Titel exakt auf `<Titel> (<Zahl>)` passt. Dann
+plant sie für jeden Tag:
 
-- Keine offenen Einträge: Den Termin von heute löschen.
-- Offene Einträge und kein Termin für heute: Ihn anlegen.
-- Offene Einträge und ein Termin für heute: Ihn an Ort und Stelle
-  aktualisieren, wenn Titel oder Beschreibung abweichen, sonst in Ruhe lassen.
-  Duplikate von heute werden gelöscht.
+- Einträge und kein Termin: Den Termin anlegen.
+- Einträge und ein Termin: Ihn an Ort und Stelle aktualisieren, wenn Titel oder
+  Beschreibung abweichen, sonst in Ruhe lassen. Duplikate des Tages werden
+  gelöscht.
+- Keine Einträge und ein Termin: Ihn löschen. Das entfernt auch den Termin
+  eines Tages, dessen Einträge erledigt wurden oder ein anderes Datum bekamen.
 - Termine früherer Tage: Löschen. Mit **Termine vergangener Tage löschen** aus
   bleiben sie.
-- Termine späterer Tage: Nie anfassen.
 
 Manuelle Termine und Termine anderer Listen bleiben, weil der Name vollständig
 verglichen wird.
@@ -69,7 +91,7 @@ verglichen wird.
 
 Die Integration liest die Liste mit der Aktion `todo.get_items` und spricht die
 Kalender-Entität direkt an. Sie braucht kein Skript, keinen `shell_command` und
-kein Zugriffstoken. Version 0.1 nutzt den Local Calendar, der Termine anlegen,
+kein Zugriffstoken. Sie nutzt den Local Calendar, der Termine anlegen,
 ändern und löschen kann. Kann ein Kalender nicht alle drei, schreibt die
 Integration eine Warnung ins Protokoll und tut nichts.
 
