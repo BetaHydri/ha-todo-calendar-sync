@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Document problem lists from automations as an example setup
+- Document the benefits of showing to-do items in a calendar
 
 ## [0.3.0] - 2026-12-02
 

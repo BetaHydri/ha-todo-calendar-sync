@@ -62,6 +62,25 @@ The item also gets its own event at that time, 30 minutes long by default:
 - Set up and change everything in the user interface. Debug logging is one
   click on the integration page.
 
+## Why a calendar
+
+A to-do list shows what is open. A calendar shows when. Showing the items as
+events gives you:
+
+- One view for appointments and tasks, in the calendar card, the calendar page
+  and every other place that reads the calendar.
+- The count in the title, so you see how much is open without opening the list.
+- Due dates in the month and week view, and the items in the description.
+- A calendar entity that is `on` while open items exist. Use it as a condition
+  or as the state of a dashboard tile.
+- Reminders without extra helpers: read the items of the day with
+  `calendar.get_events` and put them into a morning notification.
+- Optional history of past days.
+
+A dedicated calendar keeps tasks apart from appointments. The
+[configuration guide](docs/en/configuration.md) shows a list of problems that
+automations fill and the calendar displays.
+
 ## Requirements
 
 - Home Assistant 2026.11.0 or newer. Tested on 2026.11.3.

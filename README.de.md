@@ -66,6 +66,27 @@ standardmäßig 30 Minuten lang:
 - Einrichtung und Änderungen in der Oberfläche. Debug-Logging ist ein Klick
   auf der Integrationsseite.
 
+## Warum ein Kalender
+
+Eine To-do-Liste zeigt, was offen ist. Ein Kalender zeigt, wann. Als Termine
+bekommst du:
+
+- Eine Ansicht für Termine und Aufgaben, in der Kalenderkarte, auf der
+  Kalenderseite und überall sonst, wo der Kalender gelesen wird.
+- Die Anzahl im Titel, damit du siehst, wie viel offen ist, ohne die Liste zu
+  öffnen.
+- Fälligkeiten in der Monats- und Wochenansicht, die Einträge in der
+  Beschreibung.
+- Eine Kalender-Entität, die `on` ist, solange offene Einträge existieren. Nutze
+  sie als Bedingung oder als Zustand einer Dashboard-Kachel.
+- Erinnerungen ohne zusätzliche Helfer: Lies die Einträge des Tages mit
+  `calendar.get_events` und setze sie in eine Benachrichtigung am Morgen.
+- Optionaler Verlauf vergangener Tage.
+
+Ein eigener Kalender hält Aufgaben getrennt von Terminen. Die
+[Konfigurationsanleitung](docs/de/konfiguration.md) zeigt eine Problemliste,
+die Automationen füllen und der Kalender anzeigt.
+
 ## Voraussetzungen
 
 - Home Assistant 2026.11.0 oder neuer. Getestet mit 2026.11.3.
