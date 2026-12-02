@@ -1,0 +1,106 @@
+# Konfiguration
+
+Alle Einstellungen der Integration und einige typische Einrichtungen. Alles
+wird in der Oberfläche eingestellt, nichts braucht YAML.
+
+## Felder bei der Einrichtung
+
+Diese Felder siehst du beim Hinzufügen einer Liste.
+
+| Feld           | Standard            | Beschreibung                              |
+|:---------------|:--------------------|:------------------------------------------|
+| Todo-Liste     | keiner (Pflicht)    | Die Liste, deren offene Einträge erscheinen |
+| Local Calendar | keiner (Pflicht)    | Der Local Calendar, der den Termin erhält |
+| Termintitel    | Name der Liste      | Der Termin heißt `<Titel> (<Zahl>)`       |
+
+Die Bereinigung löscht nur Termine mit exakt diesem Namen, manuelle Termine
+bleiben also unberührt. Zwei Listen im selben Kalender brauchen verschiedene
+Titel. Die Einrichtung lehnt einen Titel ab, den eine andere Liste in diesem
+Kalender schon verwendet.
+
+## Optionen
+
+Öffne **Einstellungen** > **Geräte & Dienste** > **To-do Local Calendar Sync**
+und wähle beim Eintrag der Liste **Konfigurieren**. Eine Änderung wirkt sofort.
+
+| Option                                      | Standard   | Beschreibung                |
+|:--------------------------------------------|:-----------|:----------------------------|
+| Termintitel                                 | bei Einrichtung | Name des Termins       |
+| Bei Listenänderung aktualisieren            | an         | Aktualisierung, wenn sich die Anzahl ändert |
+| Offene Einträge auf den neuen Tag mitnehmen | an         | Aktualisierung jede Nacht   |
+| Termine vergangener Tage löschen            | an         | Aus behält die Termine als Verlauf |
+| Einträge in der Beschreibung auflisten      | an         | Aus lässt die Beschreibung leer |
+| Zeit des Nachtlaufs                         | `00:05:00` | Gilt, wenn das Mitnehmen aktiv ist |
+| Beruhigungszeit                             | 60 Sekunden | Die Anzahl muss so lange unverändert bleiben |
+
+Sind beide Aktualisierungsoptionen aus, ändert sich der Termin nur beim Start
+von Home Assistant und über die folgende Aktion.
+
+Die Beruhigungszeit verhindert eine Aktualisierung für jeden einzelnen
+Eintrag, wenn du mehrere Einträge hintereinander hinzufügst.
+
+## Aktion
+
+`todo_local_calendar_sync.rebuild` aktualisiert die Termine aller Listen
+sofort. Nutze sie unter **Entwicklerwerkzeuge** > **Aktionen**, um eine
+Einrichtung zu testen, oder in eigenen Automationen.
+
+## Typische Einrichtungen
+
+### Verlauf behalten
+
+Schalte **Termine vergangener Tage löschen** aus. Die Integration legt jede
+Nacht einen neuen Termin für den neuen Tag an und lässt die älteren stehen. So
+siehst du rückblickend, was an jedem Tag offen war. Ersetzt wird nur der Termin
+des aktuellen Tages.
+
+### Mehrere Listen in einem Kalender
+
+Füge die Integration für jede Liste einmal hinzu und wähle denselben Kalender.
+Gib den Listen verschiedene Titel, zum Beispiel `Einkaufsliste` und
+`Packliste`. Die Bereinigung einer Liste berührt nie die Termine der anderen,
+weil der Name vollständig verglichen wird. Aus demselben Grund ist ein Titel
+unproblematisch, der am Anfang eines anderen steht, etwa `Einkauf` und
+`Einkauf Garten`.
+
+### Ein eigener Kalender pro Liste
+
+Lege pro Liste einen Local Calendar an unter **Einstellungen** > **Geräte &
+Dienste** > **Integration hinzufügen** > **Local Calendar**. Füge dann jede
+Liste mit ihrem eigenen Kalender hinzu. Die Bereinigung durchsucht nur den
+Kalender, den sie bekommt, die Listen sind also völlig getrennt und dürfen
+sogar denselben Titel haben.
+
+Ein Eintrag schreibt immer in genau einen Kalender. Soll eine Liste in zwei
+Kalendern erscheinen, füge sie zweimal mit je einem anderen Kalender hinzu.
+
+### Verschiedene Farben pro Liste
+
+Home Assistant färbt Termine nach Kalender, nicht nach Termin, daher teilen
+sich alle Listen eines Kalenders eine Farbe. Für eine eigene Farbe pro Liste
+gib jeder Liste einen eigenen Kalender (siehe oben).
+
+### Nur nachts aktualisieren
+
+Schalte **Bei Listenänderung aktualisieren** aus. Der Termin ändert sich dann
+einmal pro Nacht. Das passt zu Listen, die sich oft ändern und keine
+Live-Ansicht brauchen.
+
+### Nur bei Änderungen aktualisieren
+
+Schalte **Offene Einträge auf den neuen Tag mitnehmen** aus. Der Termin bleibt
+an dem Tag, an dem er zuletzt aufgebaut wurde, und wandert erst bei einer
+Listenänderung auf einen neuen Tag.
+
+### Titel
+
+Der Titel wird beim Hinzufügen der Liste gespeichert. Ein späteres Umbenennen
+der Todo-Liste ändert ihn nicht. Änderst du den Titel in den Optionen, bleiben
+Termine mit dem alten Titel im Kalender und müssen von Hand gelöscht werden.
+
+## Siehe auch
+
+- [Installation](installation.md)
+- [Funktionsweise](funktionsweise.md)
+- [Fehlersuche](fehlersuche.md)
+- [English: Configuration](../en/configuration.md)

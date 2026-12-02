@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Todo-Liste mit einem Kalender synchronisieren",
+        "description": "Zeigt die offenen Einträge einer Todo-Liste als einen ganztägigen Termin in einem Local Calendar. Lege für jede Liste einen eigenen Eintrag an.",
+        "data": {
+          "todo_entity": "Todo-Liste",
+          "calendar_entity": "Local Calendar",
+          "title": "Termintitel"
+        },
+        "data_description": {
+          "todo_entity": "Die Liste, deren offene Einträge im Kalender erscheinen.",
+          "calendar_entity": "Der Local Calendar, der den Termin erhält.",
+          "title": "Optional. Leer lassen, um den Namen der Liste zu verwenden. Mit dem Titel „Einkaufsliste“ und drei offenen Einträgen heißt der Termin „Einkaufsliste (3)“."
+        }
+      }
+    },
+    "error": {
+      "title_in_use": "Eine andere Liste verwendet diesen Titel schon im selben Kalender. Wähle einen anderen Titel."
+    },
+    "abort": {
+      "already_configured": "Diese Liste wird bereits mit diesem Kalender synchronisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen",
+        "data": {
+          "title": "Termintitel",
+          "update_on_change": "Bei Listenänderung aktualisieren",
+          "daily_rollover": "Offene Einträge auf den neuen Tag mitnehmen",
+          "delete_past_events": "Termine vergangener Tage löschen",
+          "show_items": "Einträge in der Beschreibung auflisten",
+          "rollover_time": "Zeit des Nachtlaufs",
+          "settle_seconds": "Beruhigungszeit"
+        },
+        "data_description": {
+          "title": "Termine mit dem alten Titel bleiben im Kalender und müssen von Hand gelöscht werden.",
+          "update_on_change": "Baut den Termin kurz nach einer Änderung der Anzahl offener Einträge neu auf.",
+          "daily_rollover": "Baut den Termin jede Nacht neu auf, damit die offenen Einträge auf den aktuellen Tag wandern.",
+          "delete_past_events": "Schalte das aus, um die Termine früherer Tage als Verlauf zu behalten.",
+          "show_items": "Schalte das aus, um die Beschreibung leer zu lassen.",
+          "rollover_time": "Gilt, wenn das Mitnehmen aktiv ist.",
+          "settle_seconds": "Wie lange die Liste unverändert bleiben muss, bevor der Termin neu aufgebaut wird."
+        }
+      }
+    },
+    "error": {
+      "title_in_use": "Eine andere Liste verwendet diesen Titel schon im selben Kalender. Wähle einen anderen Titel."
+    }
+  },
+  "services": {
+    "rebuild": {
+      "name": "Termine neu aufbauen",
+      "description": "Baut die Kalendertermine aller synchronisierten Listen sofort neu auf."
+    }
+  }
+}

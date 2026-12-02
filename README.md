@@ -1,0 +1,90 @@
+# To-do Local Calendar Sync for Home Assistant
+
+[English](README.md) | [Deutsch](README.de.md)
+
+[![Open this repository in the Home Assistant Marketplace.][market-badge]][market-link]
+[![Add the integration to your Home Assistant instance.][add-badge]][add-link]
+
+Show the open items of a Home Assistant to-do list as one all-day event in a
+Local Calendar. Add the integration once per list in the user interface. It
+needs no scripts, no YAML and no access tokens.
+
+[market-badge]: https://my.home-assistant.io/badges/hacs_repository.svg
+[market-link]: https://my.home-assistant.io/redirect/hacs_repository/?owner=BetaHydri&repository=ha-todo-calendar-sync&category=integration
+[add-badge]: https://my.home-assistant.io/badges/config_flow_start.svg
+[add-link]: https://my.home-assistant.io/redirect/config_flow_start/?domain=todo_local_calendar_sync
+
+## What it does
+
+A to-do list with three open items appears in the calendar like this:
+
+```text
+Shopping list (3)        all-day event, today
+- Milk
+- Bread
+- Coffee
+```
+
+Complete one item and the event becomes `Shopping list (2)`. Complete the last
+one and the event is gone.
+
+## Features
+
+- One all-day event per list, named `<title> (<number of open items>)`, with
+  the items in the description.
+- Updates shortly after the list changes and every night, so open items move
+  to the current day. The event is updated in place.
+- Optional history: keep the events of past days instead of deleting them.
+- Safe cleanup: only events named exactly `<title> (<number>)` are touched,
+  manual events never.
+- Several lists: add the integration once per list, with a shared calendar or
+  a dedicated calendar for each list.
+- Set up and change everything in the user interface. Debug logging is one
+  click on the integration page.
+
+## Requirements
+
+- Home Assistant 2026.11.0 or newer. Tested on 2026.11.3.
+- The Local Calendar integration with a calendar, and a to-do list.
+
+## Installation
+
+Use the first button above to open the repository in the Marketplace
+(**Settings** > **Marketplace**) and install **To-do Local Calendar Sync**.
+Restart Home Assistant if it asks you to. Then use the second button, or go to
+**Settings** > **Devices & services** > **Add integration**, and pick the list
+and the calendar.
+
+The [installation guide](docs/en/installation.md) also covers the manual
+installation and every step in detail.
+
+## Documentation
+
+| Topic                  | English                                            | Deutsch                                            |
+|:-----------------------|:---------------------------------------------------|:---------------------------------------------------|
+| Installation           | [installation.md](docs/en/installation.md)         | [installation.md](docs/de/installation.md)         |
+| Configuration          | [configuration.md](docs/en/configuration.md)       | [konfiguration.md](docs/de/konfiguration.md)       |
+| How it works           | [how-it-works.md](docs/en/how-it-works.md)         | [funktionsweise.md](docs/de/funktionsweise.md)     |
+| Troubleshooting        | [troubleshooting.md](docs/en/troubleshooting.md)   | [fehlersuche.md](docs/de/fehlersuche.md)           |
+| Design decisions       | [design-decisions.md](docs/en/design-decisions.md) | [entwurfsentscheidungen.md](docs/de/entwurfsentscheidungen.md) |
+
+## Known limits
+
+- The state of a to-do entity is the number of open items. Renaming an item
+  without changing the count does not trigger an update. The next nightly run
+  or the next count change picks it up. The action
+  `todo_local_calendar_sync.rebuild` updates all events at once.
+- Version 0.1 supports the Local Calendar only.
+
+More in the [design decisions](docs/en/design-decisions.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+## See Also
+
+- [Contributing](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
+- [Local Calendar integration](https://www.home-assistant.io/integrations/local_calendar/)
+- [Local To-do integration](https://www.home-assistant.io/integrations/local_todo/)

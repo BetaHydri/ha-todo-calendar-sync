@@ -1,0 +1,21 @@
+# Secrets
+secrets.yaml
+*.token
+.env
+
+# Local project notes (repository is public)
+memory-bank/
+
+# Local drafts such as forum and blog posts (not part of the project)
+files/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Editors and operating systems
+.vscode/
+.DS_Store
+Thumbs.db

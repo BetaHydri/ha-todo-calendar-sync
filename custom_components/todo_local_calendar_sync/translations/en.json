@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sync a to-do list to a calendar",
+        "description": "Shows the open items of a to-do list as one all-day event in a Local Calendar. Add one entry for each list.",
+        "data": {
+          "todo_entity": "To-do list",
+          "calendar_entity": "Local calendar",
+          "title": "Event title"
+        },
+        "data_description": {
+          "todo_entity": "The list whose open items appear in the calendar.",
+          "calendar_entity": "The Local Calendar that receives the event.",
+          "title": "Optional. Leave empty to use the name of the list. With the title \"Shopping list\" and three open items the event is named \"Shopping list (3)\"."
+        }
+      }
+    },
+    "error": {
+      "title_in_use": "Another list already uses this title in the same calendar. Choose a different title."
+    },
+    "abort": {
+      "already_configured": "This list is already synced to this calendar."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "title": "Event title",
+          "update_on_change": "Update when the list changes",
+          "daily_rollover": "Carry open items over to the new day",
+          "delete_past_events": "Delete events of past days",
+          "show_items": "List the items in the event description",
+          "rollover_time": "Daily rebuild time",
+          "settle_seconds": "Settle time"
+        },
+        "data_description": {
+          "title": "Events of the old title stay in the calendar and must be deleted by hand.",
+          "update_on_change": "Rebuild the event shortly after the number of open items changed.",
+          "daily_rollover": "Rebuild the event every night so the open items move to the current day.",
+          "delete_past_events": "Switch this off to keep the events of earlier days as a history.",
+          "show_items": "Switch this off to leave the description empty.",
+          "rollover_time": "Used when carrying items over is on.",
+          "settle_seconds": "How long the list must stay unchanged before the event is rebuilt."
+        }
+      }
+    },
+    "error": {
+      "title_in_use": "Another list already uses this title in the same calendar. Choose a different title."
+    }
+  },
+  "services": {
+    "rebuild": {
+      "name": "Rebuild events",
+      "description": "Rebuilds the calendar events of all synced lists now."
+    }
+  }
+}

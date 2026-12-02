@@ -1,0 +1,85 @@
+# Entwurfsentscheidungen
+
+Warum das Projekt so gebaut ist, welche Grenzen sich daraus ergeben und was
+sich später ändern kann.
+
+## Eine Custom Integration statt eines Blueprints
+
+Home Assistant kann Kalendertermine anlegen, aber nicht löschen oder ändern.
+Ein Blueprint braucht deshalb ein Hilfsskript, einen `shell_command` und ein
+Zugriffstoken, und nichts davon kann Teil eines Blueprints sein. Der Anwender
+muss alles von Hand installieren und einrichten.
+
+Eine Custom Integration spricht die Kalender-Entität direkt an. Sie wird über
+den Marketplace installiert, in der Oberfläche eingerichtet und braucht weder
+Skript noch `shell_command` noch Token. Sie kann einen Termin auch an Ort und
+Stelle aktualisieren, statt ihn zu ersetzen, daher sehen Kalender-Apps nach
+jeder Änderung keinen neuen Termin mit neuer UID.
+
+Der Preis ist Code, der den Home-Assistant-Versionen folgen muss. Das Projekt
+nennt die getestete Version und trennt die Logik vom Home-Assistant-Code, damit
+die Logik durch Unit-Tests abgedeckt ist.
+
+## Ein Eintrag pro Liste
+
+Jeder Eintrag verbindet eine Todo-Liste mit einem Kalender und hat eigene
+Optionen. Mehrere Listen in einem Kalender, ein eigener Kalender pro Liste und
+eine Liste in zwei Kalendern gehen alle, indem man weitere Einträge hinzufügt.
+Es gibt keine Zuordnung von Liste zu Kalender auszufüllen, die man leicht
+falsch ausfüllt.
+
+## Titel und Löschschutz
+
+Der Termin heißt `<Titel> (<Zahl>)`. Der Titel ist standardmäßig der Name der
+Liste und wird bei der Einrichtung gespeichert. Die Integration löscht nur
+Termine, deren Titel auf `^<Titel> \(\d+\)$` passt. Das Suchfenster reicht 60
+Tage zurück und bis zum Tag nach morgen. Manuelle Termine und Termine anderer
+Listen bleiben.
+
+Die Einrichtung lehnt einen Titel ab, den eine andere Liste im selben Kalender
+schon verwendet, weil die beiden Listen sonst die Termine der jeweils anderen
+löschen würden.
+
+## Direkte Nutzung der Kalender-Entität
+
+Die Kalender-Komponente bietet Ändern und Löschen nur als Entitätsmethoden und
+WebSocket-Befehle an, nicht als Aktionen. Die Integration ruft die
+Entitätsmethoden des Local Calendar auf, die auch die WebSocket-Befehle nutzen.
+Das ist keine dokumentierte öffentliche Schnittstelle, ein Home-Assistant-
+Release kann sie ändern. Deshalb ist die Mindestversion auf die getestete
+Version festgelegt.
+
+## Bekannte Grenzen
+
+- Der Zustand der Todo-Entität ist die Anzahl offener Einträge. Ein Umbenennen
+  ohne Änderung der Anzahl löst nichts aus, bis der nächste Nachtlauf, die
+  nächste Änderung der Anzahl oder die Aktion
+  `todo_local_calendar_sync.rebuild` kommt.
+- Version 0.1 unterstützt nur den Local Calendar.
+- Beim Entfernen eines Eintrags bleiben seine Termine im Kalender.
+
+## Fahrplan
+
+- Native Todo-Trigger (`todo.item_added`, `todo.item_removed`,
+  `todo.item_completed`) statt des State-Triggers, damit auch Umbenennungen
+  erkannt werden.
+- Weitere Kalender, die Termine anlegen, ändern und löschen können.
+- Ein Reparaturhinweis, wenn Liste oder Kalender verschwinden.
+
+## Verwandte Projekte
+
+Eine Suche am 2026-12-02 fand keine fertige Lösung, die Todo-Einträge als
+einen Termin in einem Local Calendar mit diesem Lebenszyklus anzeigt. Diese
+Projekte lösen Nachbarprobleme, die Liste ist nicht vollständig:
+
+- `qu4nd/ha-todo-sync` hält zwei Todo-Listen synchron.
+- `Matthias2703/ha-calendar-bridge` erstellt, ändert und löscht Termine für
+  Google- und CalDAV-Kalender, nicht für den Local Calendar.
+- `daloki83/ha-calendar-sync` synchronisiert Google- und iCloud-Kalender.
+- `gadgetchnnel/entities_calendar` zeigt Entitäten als ganztägige Termine.
+
+## Siehe auch
+
+- [Funktionsweise](funktionsweise.md)
+- [Konfiguration](konfiguration.md)
+- [English: Design decisions](../en/design-decisions.md)
