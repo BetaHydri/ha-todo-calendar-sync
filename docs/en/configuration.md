@@ -154,6 +154,43 @@ night. Use this for lists that change often and do not need a live view.
 Switch **Carry open items over to the new day** off. The event stays on the
 day it was last built, so it moves to a new day only when the list changes.
 
+### Reminders and automations
+
+An event at a due time is a normal calendar event, so the calendar trigger of
+Home Assistant can start an automation at that time. Add an item with a due
+time to the list and the automation runs when the time comes. Completing the
+item first deletes the event, so the reminder does not fire.
+
+```yaml
+mode: queued
+triggers:
+  - trigger: calendar
+    event: start
+    entity_id: calendar.reminders
+    # offset: "-00:10:00"  # ten minutes before the time
+conditions:
+  - condition: template
+    value_template: "{{ not trigger.calendar_event.all_day }}"
+actions:
+  - action: persistent_notification.create
+    data:
+      message: "{{ trigger.calendar_event.summary }}"
+```
+
+Things to know:
+
+- The condition is needed because the list also has its all-day events in the
+  same calendar, and they begin at midnight. The condition leaves only the
+  events at a due time. A dedicated calendar for the list keeps other
+  calendars out of the automation.
+- The event is named like the item, so `trigger.calendar_event.summary` is the
+  text of the item.
+- Home Assistant reads calendars for triggers only every 15 minutes. Plan
+  reminders more than 15 minutes ahead, or a trigger may not fire. Use the
+  modes `queued` or `parallel` so that events at the same time all run.
+- Due times need a list that supports them, such as Local To-do, see
+  [Due dates](#due-dates).
+
 ### Titles
 
 The title is stored when you add the list. Renaming the to-do list later does

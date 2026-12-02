@@ -165,6 +165,45 @@ Schalte **Offene Einträge auf den neuen Tag mitnehmen** aus. Der Termin bleibt
 an dem Tag, an dem er zuletzt aufgebaut wurde, und wandert erst bei einer
 Listenänderung auf einen neuen Tag.
 
+### Erinnerungen und Automationen
+
+Ein Termin zur Uhrzeit ist ein normaler Kalendertermin, daher kann der
+Kalender-Trigger von Home Assistant zu dieser Zeit eine Automation starten. Du
+legst einen Eintrag mit Fälligkeitszeit in der Liste an, und die Automation
+läuft, wenn die Zeit kommt. Erledigst du den Eintrag vorher, wird der Termin
+gelöscht, und die Erinnerung löst nicht aus.
+
+```yaml
+mode: queued
+triggers:
+  - trigger: calendar
+    event: start
+    entity_id: calendar.erinnerungen
+    # offset: "-00:10:00"  # zehn Minuten vor der Uhrzeit
+conditions:
+  - condition: template
+    value_template: "{{ not trigger.calendar_event.all_day }}"
+actions:
+  - action: persistent_notification.create
+    data:
+      message: "{{ trigger.calendar_event.summary }}"
+```
+
+Gut zu wissen:
+
+- Die Bedingung ist nötig, weil die Liste ihre ganztägigen Termine im selben
+  Kalender hat und sie um 0:00 beginnen. Die Bedingung lässt nur die Termine
+  zur Uhrzeit übrig. Ein eigener Kalender für die Liste hält andere Kalender
+  aus der Automation heraus.
+- Der Termin heißt wie der Eintrag, daher ist `trigger.calendar_event.summary`
+  der Text des Eintrags.
+- Home Assistant liest Kalender für Trigger nur alle 15 Minuten. Plane
+  Erinnerungen mehr als 15 Minuten im Voraus, sonst löst ein Trigger
+  möglicherweise nicht aus. Nutze die Modi `queued` oder `parallel`, damit
+  Termine zur selben Zeit alle laufen.
+- Fälligkeitszeiten brauchen eine Liste, die sie unterstützt, etwa Local To-do,
+  siehe [Fälligkeitsdatum](#fälligkeitsdatum).
+
 ### Titel
 
 Der Titel wird beim Hinzufügen der Liste gespeichert. Ein späteres Umbenennen
