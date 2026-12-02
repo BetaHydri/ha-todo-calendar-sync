@@ -31,6 +31,9 @@ und wähle beim Eintrag der Liste **Konfigurieren**. Eine Änderung wirkt sofort
 | Termine vergangener Tage löschen            | an         | Aus behält die Termine als Verlauf |
 | Einträge in der Beschreibung auflisten      | an         | Aus lässt die Beschreibung leer |
 | Einträge an ihrem Fälligkeitstag anzeigen   | an         | Einträge erscheinen im Termin ihres Fälligkeitstags |
+| Überfällige Einträge auf heute mitnehmen   | an         | Aus lässt einen überfälligen Eintrag am Fälligkeitstag |
+| Termin für Einträge mit Fälligkeitszeit anlegen | an    | Zusätzlicher Termin zur Uhrzeit |
+| Dauer dieser Termine                        | 30 Minuten | Länge dieses Termins |
 | Zeit des Nachtlaufs                         | `00:05:00` | Gilt, wenn das Mitnehmen aktiv ist |
 | Beruhigungszeit                             | 60 Sekunden | Die Anzahl muss so lange unverändert bleiben |
 
@@ -77,6 +80,43 @@ Eine Änderung nur des Fälligkeitsdatums lässt die Anzahl offener Einträge
 gleich und löst daher keine Aktualisierung aus. Die nächste Änderung der
 Anzahl, der Nachtlauf oder die Aktion `todo_local_calendar_sync.rebuild`
 übernimmt sie.
+
+### Termine zur Fälligkeitszeit
+
+Ein Eintrag mit Fälligkeitszeit bekommt zusätzlich einen eigenen Termin zu
+dieser Uhrzeit. Der Termin heißt wie der Eintrag. Die Todo-Liste speichert eine
+Uhrzeit, aber keine Länge, daher kommt die Länge aus der Option **Dauer dieser
+Termine**:
+
+```text
+18:00 - 18:30  Brot kaufen
+```
+
+Der Eintrag steht weiter auch im ganztägigen Termin seines Tages. Änderst du die
+Uhrzeit oder den Namen des Eintrags, wandert oder heißt der Termin entsprechend.
+Erledigst oder löschst du den Eintrag, wird der Termin gelöscht.
+
+Die Integration findet diese Termine über ihre eigene Liste dessen, was sie
+angelegt hat, nicht über den Namen, daher berührt sie nie deine anderen
+Termine. Bearbeitest du einen solchen Termin von Hand, überschreibt die nächste
+Aktualisierung deine Änderung. Löschst du einen von Hand, legt die nächste
+Aktualisierung ihn neu an.
+
+Schalte **Termin für Einträge mit Fälligkeitszeit anlegen** aus, wenn du nur
+den ganztägigen Termin willst.
+
+### Listen mit Terminen
+
+Schalte für eine Liste mit Terminen **Überfällige Einträge auf heute mitnehmen**
+aus. Ein überfälliger Eintrag bleibt dann an seinem Fälligkeitstag, im
+ganztägigen Termin und im Termin zur Uhrzeit, bis du ihn erledigst. Der Kalender
+zeigt weiter, was aus der Vergangenheit noch offen ist, und nichts erscheint
+doppelt. Erledigst du den Eintrag, werden seine Termine gelöscht, oder als
+Verlauf behalten, wenn **Termine vergangener Tage löschen** aus ist.
+
+Jede Liste hat einen eigenen Eintrag und eigene Optionen, daher kann eine
+Einkaufsliste Einträge auf heute mitnehmen, während eine Liste mit Terminen das
+nicht tut.
 
 ## Typische Einrichtungen
 

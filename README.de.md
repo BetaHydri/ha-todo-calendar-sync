@@ -37,6 +37,13 @@ Einkaufsliste (1)        ganztägiger Termin, 3. Dezember 2027
 - 20:30 Brot kaufen
 ```
 
+Der Eintrag bekommt zusätzlich einen eigenen Termin zu dieser Uhrzeit,
+standardmäßig 30 Minuten lang:
+
+```text
+20:30 - 21:00  Brot kaufen
+```
+
 ## Funktionen
 
 - Ganztägige Termine pro Liste, benannt `<Titel> (<Anzahl der Einträge>)`, mit
@@ -45,6 +52,9 @@ Einkaufsliste (1)        ganztägiger Termin, 3. Dezember 2027
   dieses Tages, mit der Uhrzeit vorn. Einträge ohne Fälligkeit und
   überfällige Einträge mit ihrem ursprünglichen Datum erscheinen im Termin von
   heute.
+- Termine zur Fälligkeitszeit: Ein Eintrag mit Fälligkeitszeit bekommt
+  zusätzlich einen eigenen Termin zu dieser Uhrzeit. Bei Listen mit Terminen
+  können überfällige Einträge an ihrem Tag bleiben, statt auf heute zu wandern.
 - Aktualisierung kurz nach einer Listenänderung und jede Nacht, damit offene
   Einträge auf den aktuellen Tag wandern. Der Termin wird an Ort und Stelle
   aktualisiert.

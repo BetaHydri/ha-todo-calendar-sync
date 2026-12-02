@@ -68,6 +68,28 @@ mit Zeitzone wird in die Zeitzone von Home Assistant umgerechnet. Der Hinweis
 lautet `überfällig seit` auf Deutsch und `overdue since` auf Englisch, andere
 Sprachen nutzen den englischen Text.
 
+## Termine zur Fälligkeitszeit
+
+Ein Eintrag mit Fälligkeitszeit bekommt zusätzlich einen Termin zu dieser
+Uhrzeit, benannt wie der Eintrag, mit der Länge aus den Optionen. Der Kalender
+gibt beim Anlegen eines Termins keine ID zurück, daher merkt sich die
+Integration in einer eigenen Speicherdatei, welcher Termin zu welchem Eintrag
+gehört: `.storage/todo_local_calendar_sync.<Eintrags-ID>`. Sie findet,
+verschiebt und löscht diese Termine nur über diese Liste, nie über den Namen,
+daher wird kein anderer Termin angefasst.
+
+| Eintrag                                       | Termin zur Fälligkeitszeit      |
+|:----------------------------------------------|:-------------------------------|
+| Zeit heute oder später                        | Angelegt, verschoben oder umbenannt |
+| Überfällig, **Überfällige Einträge mitnehmen** an | Keiner, er steht im ganztägigen Termin von heute |
+| Überfällig, **Überfällige Einträge mitnehmen** aus | Bleibt an seinem Fälligkeitstag |
+| Erledigt, gelöscht, ohne Zeit, Option abgeschaltet | Gelöscht                    |
+
+Der Termin eines früheren Tages bleibt als Verlauf, wenn **Termine vergangener
+Tage löschen** aus ist. Ein von Hand gelöschter Termin wird bei der nächsten
+Aktualisierung neu angelegt. Beim Entfernen des Eintrags wird die Speicherdatei
+entfernt, die Termine bleiben.
+
 ## Was geändert wird
 
 Die Integration betrachtet die Termine von 60 Tagen zurück bis zwei Jahre

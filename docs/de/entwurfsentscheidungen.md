@@ -59,6 +59,26 @@ Ein überfälliger offener Eintrag wandert mit seinem ursprünglichen Datum in
 den Termin von heute und bleibt so sichtbar, bis er erledigt ist. Ein Termin
 in der Vergangenheit würde ihn verstecken.
 
+## Termine zur Fälligkeitszeit
+
+Ein Eintrag mit Fälligkeitszeit bekommt einen Termin zu dieser Uhrzeit und
+zusätzlich seine Zeile im ganztägigen Termin des Tages. Der ganztägige Termin
+bleibt die vollständige Übersicht eines Tages, der Termin zur Uhrzeit macht die
+Verabredung in der Wochen- und Tagesansicht sichtbar. Die Todo-Liste speichert
+keine Länge, daher ist die Länge eine Option, standardmäßig 30 Minuten.
+
+Die Termine heißen wie der Eintrag, der Name kann sie also nicht kennzeichnen,
+ohne manuelle Termine mit gleichem Namen zu gefährden. Die Integration speichert
+deshalb die Zuordnung von Eintrag zu Termin in einer eigenen Speicherdatei und
+berührt nur Termine aus dieser Liste. Der Preis: Eine manuelle Änderung eines
+solchen Termins wird überschrieben, und ein von Hand gelöschter Termin kommt
+zurück.
+
+Das Mitnehmen überfälliger Einträge auf heute passt zu einer Einkaufsliste,
+aber nicht zu einer Liste mit Terminen, bei der der vergangene Termin schon
+zeigt, was noch offen ist. Die Option gilt pro Liste, weil jede Liste einen
+eigenen Eintrag hat.
+
 ## Direkte Nutzung der Kalender-Entität
 
 Die Kalender-Komponente bietet Ändern und Löschen nur als Entitätsmethoden und
@@ -77,6 +97,10 @@ Version festgelegt.
 - Dasselbe gilt für eine Änderung nur des Fälligkeitsdatums eines Eintrags.
 - Fälligkeiten funktionieren nur mit Listen, die sie unterstützen. Die
   eingebaute Einkaufsliste (Shopping list) tut das nicht.
+- Die ganztägigen Termine werden über den Namen und im Suchfenster gefunden.
+  Einer, der mehr als zwei Jahre voraus liegt, bleibt zurück, wenn seine
+  Einträge weg sind, lösche ihn von Hand. Die Termine zur Uhrzeit sind davon
+  nicht betroffen, sie werden über die gespeicherte Zuordnung gefunden.
 - Unterstützt wird nur der Local Calendar.
 - Beim Entfernen eines Eintrags bleiben seine Termine im Kalender.
 

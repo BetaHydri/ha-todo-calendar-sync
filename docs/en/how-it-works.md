@@ -66,6 +66,26 @@ by time, then the rest in list order. A time with a time zone is converted to
 the Home Assistant time zone. The marker reads `overdue since` in English and
 `überfällig seit` in German, other languages use the English text.
 
+## Events at the due time
+
+An item with a due time also gets an event at that time, named like the item,
+with the length from the options. The calendar returns no id when it creates an
+event, so the integration remembers which event belongs to which item in its
+own storage file, `.storage/todo_local_calendar_sync.<entry id>`. It finds,
+moves and deletes these events through that list only, never by name, so no
+other event is touched.
+
+| Item                                          | Event at the due time          |
+|:----------------------------------------------|:-------------------------------|
+| Due time today or later                       | Created, moved or renamed      |
+| Overdue, **Carry overdue items** on           | None, it is in today's all-day event |
+| Overdue, **Carry overdue items** off          | Stays on its due day           |
+| Completed, deleted, no time, option switched off | Deleted                     |
+
+The event of an earlier day is kept as a history when **Delete events of past
+days** is off. An event you deleted by hand is created again at the next
+update. Removing the entry removes the storage file, the events stay.
+
 ## What gets changed
 
 The integration looks at the events from 60 days back until two years ahead,

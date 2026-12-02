@@ -36,6 +36,12 @@ Shopping list (1)        all-day event, 3 December 2027
 - 20:30 Buy bread
 ```
 
+The item also gets its own event at that time, 30 minutes long by default:
+
+```text
+20:30 - 21:00  Buy bread
+```
+
 ## Features
 
 - All-day events per list, named `<title> (<number of items>)`, with the items
@@ -43,6 +49,9 @@ Shopping list (1)        all-day event, 3 December 2027
 - Due dates: an item with a due date or time appears in the event of that
   day, with the time in front. Items without one, and overdue items with their
   original date, appear in today's event.
+- Events at the due time: an item with a due time also gets its own event at
+  that time. For lists of appointments, overdue items can stay on their day
+  instead of moving to today.
 - Updates shortly after the list changes and every night, so open items move
   to the current day. The event is updated in place.
 - Optional history: keep the events of past days instead of deleting them.

@@ -31,6 +31,9 @@ once.
 | Delete events of past days           | on         | Off keeps the events as a history |
 | List the items in the description    | on         | Off leaves the description empty |
 | Show items on their due date         | on         | Items appear in the event of their due day |
+| Carry overdue items over to today    | on         | Off keeps an overdue item on its due day |
+| Create an event for items with a due time | on    | An extra event at that time |
+| Duration of these events             | 30 minutes | Length of that event |
 | Daily rebuild time                   | `00:05:00` | Used when carrying items over is on |
 | Settle time                          | 60 seconds | The count must stay unchanged this long first |
 
@@ -73,6 +76,40 @@ event.
 A change of only the due date leaves the number of open items the same, so it
 triggers no update. The next count change, the nightly run or the action
 `todo_local_calendar_sync.rebuild` picks it up.
+
+### Events at the due time
+
+An item with a due time also gets its own event at that time. The event is
+named like the item. The to-do list stores a time but no length, so the length
+comes from the option **Duration of these events**:
+
+```text
+18:00 - 18:30  Buy bread
+```
+
+The item still appears in the all-day event of its day. When you change the
+time or the name of the item, the event moves or is renamed. When you complete
+or delete the item, the event is deleted.
+
+The integration finds these events through its own list of what it created, not
+through their name, so it never touches your other events. If you edit such an
+event by hand, the next update overwrites your change. If you delete one by
+hand, the next update creates it again.
+
+Switch **Create an event for items with a due time** off to get the all-day
+event only.
+
+### Lists of appointments
+
+For a list of appointments, switch **Carry overdue items over to today** off.
+An overdue item then stays on its due day, in the all-day event and in the event
+at its time, until you complete it. The calendar keeps showing what is still
+open from the past, so nothing appears twice. When you complete the item, its
+events are deleted, or kept as a history if **Delete events of past days** is
+off.
+
+Every list has its own entry and its own options, so a shopping list can carry
+items over to today while a list of appointments does not.
 
 ## Typical setups
 

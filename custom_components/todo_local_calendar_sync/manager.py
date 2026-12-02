@@ -1,4 +1,4 @@
-"""Keeps the all-day calendar events of one to-do list up to date."""
+"""Keeps the calendar events of one to-do list up to date."""
 from __future__ import annotations
 
 import asyncio
@@ -32,25 +32,31 @@ from homeassistant.helpers.event import (
     async_track_time_change,
 )
 from homeassistant.helpers.start import async_at_started
+from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_CALENDAR,
+    CONF_CARRY_OVERDUE,
     CONF_DAILY_ROLLOVER,
     CONF_DELETE_PAST,
+    CONF_EVENT_DURATION,
     CONF_ROLLOVER_TIME,
     CONF_SETTLE_SECONDS,
     CONF_SHOW_ITEMS,
+    CONF_TIMED_EVENTS,
     CONF_TITLE,
     CONF_TODO,
     CONF_UPDATE_ON_CHANGE,
     CONF_USE_DUE,
     DEFAULT_OPTIONS,
+    DOMAIN,
     LOOKAHEAD_DAYS,
     LOOKBACK_DAYS,
     OVERDUE_LABELS,
+    STORAGE_VERSION,
 )
-from .logic import Item, parse_due, plan_changes
+from .logic import SLOT_FORMAT, Item, parse_due, plan_changes, plan_timed
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -63,14 +69,24 @@ REQUIRED_FEATURES = (
 
 
 def _event_to_dict(event: CalendarEvent) -> dict[str, Any]:
-    start = event.start
-    day = dt_util.as_local(start).date() if isinstance(start, datetime) else start
     return {
         "uid": event.uid,
         "summary": event.summary,
-        "start_day": day.isoformat(),
+        "start_day": event.start.isoformat(),
         "description": event.description,
     }
+
+
+def _slot_time(value: str) -> datetime:
+    return datetime.fromisoformat(value).replace(tzinfo=dt_util.get_default_time_zone())
+
+
+def _slot_text(value: datetime) -> str:
+    return dt_util.as_local(value).strftime(SLOT_FORMAT)
+
+
+def _store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str, Any]]:
+    return Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
 
 
 class TodoCalendarSync:
@@ -81,6 +97,13 @@ class TodoCalendarSync:
         self.entry = entry
         self._lock = asyncio.Lock()
         self._cancel_settle: CALLBACK_TYPE | None = None
+        self._store = _store(hass, entry)
+        # Item uid to the uid of its event, loaded on the first rebuild.
+        self._timed: dict[str, str] | None = None
+
+    @staticmethod
+    async def async_remove_storage(hass: HomeAssistant, entry: ConfigEntry) -> None:
+        await _store(hass, entry).async_remove()
 
     @property
     def config(self) -> dict[str, Any]:
@@ -175,7 +198,8 @@ class TodoCalendarSync:
         items = []
         for raw in response[todo_id]["items"]:
             due_day, due_time = parse_due(raw.get("due"), dt_util.as_local)
-            items.append(Item(str(raw["summary"]), due_day, due_time))
+            uid = str(raw["uid"]) if raw.get("uid") else None
+            items.append(Item(str(raw["summary"]), due_day, due_time, uid))
         return items
 
     async def async_rebuild(self) -> None:
@@ -203,20 +227,24 @@ class TodoCalendarSync:
 
         items = await self._async_open_items()
         today = dt_util.now().date()
+        start = today - timedelta(days=LOOKBACK_DAYS)
         end = today + timedelta(days=LOOKAHEAD_DAYS)
         if config[CONF_USE_DUE]:
-            # A due day beyond the usual window still has to be searched.
+            # Due days outside the usual window still have to be searched.
             due_days = [item.due_day for item in items if item.due_day]
             if due_days:
                 end = max(end, date.fromisoformat(max(due_days)))
+                if not config[CONF_CARRY_OVERDUE]:
+                    start = min(start, date.fromisoformat(min(due_days)))
         events = await entity.async_get_events(
             self.hass,
-            dt_util.start_of_local_day(today - timedelta(days=LOOKBACK_DAYS)),
+            dt_util.start_of_local_day(start),
             dt_util.start_of_local_day(end + timedelta(days=1)),
         )
         language = self.hass.config.language.split("-")[0]
+        all_day = [event for event in events if not isinstance(event.start, datetime)]
         plan = plan_changes(
-            [_event_to_dict(event) for event in events],
+            [_event_to_dict(event) for event in all_day],
             config[CONF_TITLE],
             items,
             today.isoformat(),
@@ -224,6 +252,7 @@ class TodoCalendarSync:
             show_items=config[CONF_SHOW_ITEMS],
             use_due=config[CONF_USE_DUE],
             overdue_label=OVERDUE_LABELS.get(language, OVERDUE_LABELS["en"]),
+            carry_overdue=config[CONF_CARRY_OVERDUE],
         )
         _LOGGER.debug("%s: %d open items, plan %s", config[CONF_TODO], len(items), plan)
 
@@ -238,6 +267,94 @@ class TodoCalendarSync:
             if not description:
                 del data[EVENT_DESCRIPTION]
             await entity.async_create_event(**data)
+
+        await self._async_sync_timed(entity, events, items, today, config)
+
+    async def _async_sync_timed(
+        self,
+        entity: CalendarEntity,
+        events: list[CalendarEvent],
+        items: list[Item],
+        today: date,
+        config: dict[str, Any],
+    ) -> None:
+        """Create, move and delete the events at the due time of the items."""
+        if self._timed is None:
+            stored = await self._store.async_load()
+            self._timed = dict((stored or {}).get("timed", {}))
+        timed_events = {
+            event.uid: {
+                "summary": event.summary,
+                "start": _slot_text(event.start),
+                "end": _slot_text(event.end),
+            }
+            for event in events
+            if event.uid
+            and isinstance(event.start, datetime)
+            and isinstance(event.end, datetime)
+        }
+        plan = plan_timed(
+            self._timed,
+            timed_events,
+            items,
+            today.isoformat(),
+            keep_past=not config[CONF_DELETE_PAST],
+            minutes=int(config[CONF_EVENT_DURATION]),
+            enabled=config[CONF_USE_DUE] and config[CONF_TIMED_EVENTS],
+            carry_overdue=config[CONF_CARRY_OVERDUE],
+        )
+        _LOGGER.debug("%s: timed plan %s", config[CONF_TODO], plan)
+        before = dict(self._timed)
+        try:
+            for uid in plan.delete:
+                try:
+                    await entity.async_delete_event(uid)
+                except HomeAssistantError:
+                    _LOGGER.debug("Event %s was already gone", uid)
+            for uid, summary, start, end in plan.update:
+                await entity.async_update_event(
+                    uid, self._timed_data(summary, start, end)
+                )
+            for item_uid in plan.forget:
+                self._timed.pop(item_uid, None)
+            for item_uid, summary, start, end in plan.create:
+                await self._async_create_timed(entity, item_uid, summary, start, end)
+        finally:
+            if self._timed != before:
+                await self._store.async_save({"timed": self._timed})
+
+    async def _async_create_timed(
+        self, entity: CalendarEntity, item_uid: str, summary: str, start: str, end: str
+    ) -> None:
+        """Create the event and remember its uid, which the calendar does not return."""
+        begin, finish = _slot_time(start), _slot_time(end)
+
+        async def uids_in_slot() -> set[str]:
+            found = await entity.async_get_events(self.hass, begin, finish)
+            return {
+                event.uid
+                for event in found
+                if event.uid
+                and event.summary == summary
+                and isinstance(event.start, datetime)
+                and _slot_text(event.start) == start
+            }
+
+        known = await uids_in_slot()
+        await entity.async_create_event(**self._timed_data(summary, start, end))
+        created = await uids_in_slot() - known
+        if len(created) == 1:
+            self._timed[item_uid] = created.pop()
+        else:
+            _LOGGER.warning("Could not find the new event %s at %s", summary, start)
+
+    @staticmethod
+    def _timed_data(summary: str, start: str, end: str) -> dict[str, Any]:
+        return {
+            EVENT_SUMMARY: summary,
+            EVENT_START: _slot_time(start),
+            EVENT_END: _slot_time(end),
+        }
 
     @staticmethod
     def _event_data(day: date, summary: str, description: str) -> dict[str, Any]:

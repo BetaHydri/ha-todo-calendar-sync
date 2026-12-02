@@ -19,11 +19,14 @@ from homeassistant.helpers import selector
 
 from .const import (
     CONF_CALENDAR,
+    CONF_CARRY_OVERDUE,
     CONF_DAILY_ROLLOVER,
     CONF_DELETE_PAST,
+    CONF_EVENT_DURATION,
     CONF_ROLLOVER_TIME,
     CONF_SETTLE_SECONDS,
     CONF_SHOW_ITEMS,
+    CONF_TIMED_EVENTS,
     CONF_TITLE,
     CONF_TODO,
     CONF_UPDATE_ON_CHANGE,
@@ -123,6 +126,7 @@ class TodoCalendarSyncOptionsFlow(OptionsFlow):
             else:
                 user_input[CONF_TITLE] = title
                 user_input[CONF_SETTLE_SECONDS] = int(user_input[CONF_SETTLE_SECONDS])
+                user_input[CONF_EVENT_DURATION] = int(user_input[CONF_EVENT_DURATION])
                 self.hass.config_entries.async_update_entry(entry, title=title)
                 return self.async_create_entry(data=user_input)
 
@@ -134,6 +138,17 @@ class TodoCalendarSyncOptionsFlow(OptionsFlow):
                 vol.Required(CONF_DELETE_PAST): selector.BooleanSelector(),
                 vol.Required(CONF_SHOW_ITEMS): selector.BooleanSelector(),
                 vol.Required(CONF_USE_DUE): selector.BooleanSelector(),
+                vol.Required(CONF_CARRY_OVERDUE): selector.BooleanSelector(),
+                vol.Required(CONF_TIMED_EVENTS): selector.BooleanSelector(),
+                vol.Required(CONF_EVENT_DURATION): selector.NumberSelector(
+                    {
+                        "min": 5,
+                        "max": 480,
+                        "step": 5,
+                        "unit_of_measurement": "min",
+                        "mode": "box",
+                    }
+                ),
                 vol.Required(CONF_ROLLOVER_TIME): selector.TimeSelector(),
                 vol.Required(CONF_SETTLE_SECONDS): selector.NumberSelector(
                     {

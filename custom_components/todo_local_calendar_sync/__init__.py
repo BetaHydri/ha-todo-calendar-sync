@@ -49,3 +49,8 @@ async def async_unload_entry(
 async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Apply changed options by reloading the entry."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Forget which events belong to the removed list, the events stay."""
+    await TodoCalendarSync.async_remove_storage(hass, entry)

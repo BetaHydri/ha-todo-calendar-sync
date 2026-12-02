@@ -34,6 +34,9 @@
           "delete_past_events": "Delete events of past days",
           "show_items": "List the items in the event description",
           "use_due_dates": "Show items on their due date",
+          "carry_overdue": "Carry overdue items over to today",
+          "timed_events": "Create an event for items with a due time",
+          "event_duration": "Duration of these events",
           "rollover_time": "Daily rebuild time",
           "settle_seconds": "Settle time"
         },
@@ -44,6 +47,9 @@
           "delete_past_events": "Switch this off to keep the events of earlier days as a history.",
           "show_items": "Switch this off to leave the description empty.",
           "use_due_dates": "Items with a due date or time appear in the event of that day, items without one in today's event. Overdue items move to today.",
+          "carry_overdue": "Switch this off for lists of appointments. An overdue item then stays on its due day, in the all-day event and in the event at its time, until it is done.",
+          "timed_events": "An item with a due time also gets its own event at that time, named like the item. The item stays in the all-day event too. Needs the due date option.",
+          "event_duration": "The to-do list stores a time but no length, so the length is set here in minutes.",
           "rollover_time": "Used when carrying items over is on.",
           "settle_seconds": "How long the list must stay unchanged before the event is rebuilt."
         }

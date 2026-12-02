@@ -273,5 +273,194 @@ class OtherEventsTests(unittest.TestCase):
         self.assertEqual(plan(events, []), logic.Plan())
 
 
+class TimedSlotTests(unittest.TestCase):
+    def test_slot_has_the_given_length(self):
+        self.assertEqual(
+            logic.timed_slot("2026-12-03", "20:30", 30),
+            ("2026-12-03T20:30", "2026-12-03T21:00"),
+        )
+
+    def test_slot_can_end_on_the_next_day(self):
+        self.assertEqual(
+            logic.timed_slot("2026-12-03", "23:45", 30),
+            ("2026-12-03T23:45", "2026-12-04T00:15"),
+        )
+
+
+def timed_item(uid, summary, day, time="20:30"):
+    return logic.Item(summary, day, time, uid)
+
+
+def timed_event(summary, start, end):
+    return {"summary": summary, "start": start, "end": end}
+
+
+def timed(mapping, events, items, **kwargs):
+    options = {"keep_past": False, "minutes": 30, "enabled": True, **kwargs}
+    return logic.plan_timed(mapping, events, items, TODAY, **options)
+
+
+BREAD = timed_event("Bread", "2026-12-03T20:30", "2026-12-03T21:00")
+
+
+class TimedCreateTests(unittest.TestCase):
+    def test_item_with_a_time_gets_an_event(self):
+        result = timed({}, {}, [timed_item("a", "Bread", TOMORROW)])
+        self.assertEqual(
+            result,
+            logic.TimedPlan(
+                create=(("a", "Bread", "2026-12-03T20:30", "2026-12-03T21:00"),)
+            ),
+        )
+
+    def test_the_length_is_taken_from_the_option(self):
+        result = timed({}, {}, [timed_item("a", "Bread", TOMORROW)], minutes=90)
+        self.assertEqual(result.create[0][3], "2026-12-03T22:00")
+
+    def test_items_without_a_time_get_no_event(self):
+        items = [
+            logic.Item("Plain", None, None, "a"),
+            logic.Item("Date only", TOMORROW, None, "b"),
+        ]
+        self.assertEqual(timed({}, {}, items), logic.TimedPlan())
+
+    def test_items_without_a_uid_get_no_event(self):
+        items = [logic.Item("Bread", TOMORROW, "20:30")]
+        self.assertEqual(timed({}, {}, items), logic.TimedPlan())
+
+    def test_overdue_items_get_no_event(self):
+        items = [timed_item("a", "Old", YESTERDAY)]
+        self.assertEqual(timed({}, {}, items), logic.TimedPlan())
+
+    def test_an_item_of_today_gets_an_event(self):
+        result = timed({}, {}, [timed_item("a", "Now", TODAY, "09:00")])
+        self.assertEqual(result.create[0][2], "2026-12-02T09:00")
+
+    def test_nothing_is_created_when_switched_off(self):
+        result = timed({}, {}, [timed_item("a", "Bread", TOMORROW)], enabled=False)
+        self.assertEqual(result, logic.TimedPlan())
+
+    def test_items_with_the_same_name_and_time_get_one_event_each(self):
+        items = [
+            timed_item("a", "Call", TOMORROW),
+            timed_item("b", "Call", TOMORROW),
+        ]
+        self.assertEqual([c[0] for c in timed({}, {}, items).create], ["a", "b"])
+
+
+class TimedUpdateTests(unittest.TestCase):
+    def test_unchanged_event_is_left_alone(self):
+        result = timed({"a": "e1"}, {"e1": BREAD}, [timed_item("a", "Bread", TOMORROW)])
+        self.assertEqual(result, logic.TimedPlan())
+
+    def test_new_time_updates_the_event_in_place(self):
+        items = [timed_item("a", "Bread", TOMORROW, "18:00")]
+        result = timed({"a": "e1"}, {"e1": BREAD}, items)
+        self.assertEqual(
+            result.update,
+            (("e1", "Bread", "2026-12-03T18:00", "2026-12-03T18:30"),),
+        )
+        self.assertEqual(result.create, ())
+        self.assertEqual(result.delete, ())
+
+    def test_new_day_updates_the_event_in_place(self):
+        items = [timed_item("a", "Bread", "2026-12-05")]
+        result = timed({"a": "e1"}, {"e1": BREAD}, items)
+        self.assertEqual(result.update[0][2], "2026-12-05T20:30")
+
+    def test_new_name_updates_the_event_in_place(self):
+        items = [timed_item("a", "Rolls", TOMORROW)]
+        result = timed({"a": "e1"}, {"e1": BREAD}, items)
+        self.assertEqual(result.update[0][:2], ("e1", "Rolls"))
+
+    def test_an_event_deleted_by_hand_is_created_again(self):
+        result = timed({"a": "e1"}, {}, [timed_item("a", "Bread", TOMORROW)])
+        self.assertEqual(result.forget, ("a",))
+        self.assertEqual(len(result.create), 1)
+        self.assertEqual(result.delete, ())
+
+
+class TimedDeleteTests(unittest.TestCase):
+    def test_event_of_a_completed_item_is_deleted(self):
+        result = timed({"a": "e1"}, {"e1": BREAD}, [])
+        self.assertEqual(result, logic.TimedPlan(delete=("e1",), forget=("a",)))
+
+    def test_event_is_deleted_when_the_time_is_removed(self):
+        items = [logic.Item("Bread", TOMORROW, None, "a")]
+        result = timed({"a": "e1"}, {"e1": BREAD}, items)
+        self.assertEqual(result.delete, ("e1",))
+
+    def test_event_is_deleted_when_switched_off(self):
+        items = [timed_item("a", "Bread", TOMORROW)]
+        result = timed({"a": "e1"}, {"e1": BREAD}, items, enabled=False)
+        self.assertEqual(result.delete, ("e1",))
+        self.assertEqual(result.forget, ("a",))
+
+    def test_event_of_an_overdue_item_is_deleted(self):
+        past = timed_event("Old", "2026-12-01T20:30", "2026-12-01T21:00")
+        items = [timed_item("a", "Old", YESTERDAY)]
+        result = timed({"a": "e1"}, {"e1": past}, items)
+        self.assertEqual(result.delete, ("e1",))
+
+    def test_keep_past_keeps_the_event_of_an_earlier_day(self):
+        past = timed_event("Old", "2026-12-01T20:30", "2026-12-01T21:00")
+        items = [timed_item("a", "Old", YESTERDAY)]
+        result = timed({"a": "e1"}, {"e1": past}, items, keep_past=True)
+        self.assertEqual(result, logic.TimedPlan(forget=("a",)))
+
+    def test_keep_past_still_deletes_a_future_event(self):
+        result = timed({"a": "e1"}, {"e1": BREAD}, [], keep_past=True)
+        self.assertEqual(result.delete, ("e1",))
+
+    def test_an_event_out_of_sight_is_deleted_by_uid(self):
+        result = timed({"a": "e1"}, {}, [])
+        self.assertEqual(result, logic.TimedPlan(delete=("e1",), forget=("a",)))
+
+    def test_keep_past_forgets_an_event_out_of_sight(self):
+        result = timed({"a": "e1"}, {}, [], keep_past=True)
+        self.assertEqual(result, logic.TimedPlan(forget=("a",)))
+
+    def test_events_that_are_not_mapped_are_never_touched(self):
+        manual = timed_event("Dentist", "2026-12-03T09:00", "2026-12-03T10:00")
+        result = timed({}, {"manual": manual}, [])
+        self.assertEqual(result, logic.TimedPlan())
+
+
+class CarryOverdueTests(unittest.TestCase):
+    def test_overdue_items_stay_on_their_day_when_not_carried(self):
+        items = [item("Old", YESTERDAY, "18:00"), item("Today")]
+        result = logic.day_lines(items, TODAY, True, "overdue since", False)
+        self.assertEqual(result, {YESTERDAY: ["18:00 Old"], TODAY: ["Today"]})
+
+    def test_overdue_items_are_carried_by_default(self):
+        result = logic.day_lines([item("Old", YESTERDAY)], TODAY, True, "since")
+        self.assertEqual(result, {TODAY: ["Old (since 2026-12-01)"]})
+
+    def test_an_event_is_created_for_the_due_day_of_an_overdue_item(self):
+        result = plan([], [item("Old", YESTERDAY)], carry_overdue=False)
+        self.assertEqual(result.create, ((YESTERDAY, "Shopping list (1)", "- Old"),))
+
+    def test_the_event_of_an_open_overdue_item_is_kept(self):
+        events = [event("Shopping list (1)", YESTERDAY, "past", "- Old")]
+        result = plan(events, [item("Old", YESTERDAY)], carry_overdue=False)
+        self.assertEqual(result, logic.Plan())
+
+    def test_the_timed_event_of_an_overdue_item_is_kept(self):
+        past = timed_event("Old", "2026-12-01T20:30", "2026-12-01T21:00")
+        items = [timed_item("a", "Old", YESTERDAY)]
+        result = timed({"a": "e1"}, {"e1": past}, items, carry_overdue=False)
+        self.assertEqual(result, logic.TimedPlan())
+
+    def test_a_timed_event_is_created_for_an_overdue_item(self):
+        items = [timed_item("a", "Old", YESTERDAY)]
+        result = timed({}, {}, items, carry_overdue=False)
+        self.assertEqual(result.create[0][2], "2026-12-01T20:30")
+
+    def test_the_timed_event_is_deleted_when_the_item_is_done(self):
+        past = timed_event("Old", "2026-12-01T20:30", "2026-12-01T21:00")
+        result = timed({"a": "e1"}, {"e1": past}, [], carry_overdue=False)
+        self.assertEqual(result.delete, ("e1",))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -55,6 +55,24 @@ lifecycle simple: the integration finds its events by name and day.
 An overdue open item moves to today's event with its original date, so it stays
 visible until it is done. A past event would hide it.
 
+## Events at the due time
+
+An item with a due time gets an event at that time as well as its line in the
+all-day event of the day. The all-day event stays the complete overview of a
+day, the event at the time makes the appointment visible in the week and day
+view. The to-do list stores no length, so the length is an option, 30 minutes
+by default.
+
+The events are named like the item, so the name cannot identify them without
+risking manual events with the same name. The integration therefore stores the
+link from each item to its event in its own storage file, and touches only
+events in that list. The price is that a manual edit of such an event is
+overwritten and that an event deleted by hand comes back.
+
+Carrying overdue items over to today suits a shopping list but not a list of
+appointments, where the past event already shows what is still open. The option
+is per list, because every list has its own entry.
+
 ## Direct use of the calendar entity
 
 The calendar component offers update and delete only as entity methods and
@@ -71,6 +89,10 @@ is why the minimum version is pinned to the tested release.
 - The same holds for a change of only the due date of an item.
 - Due dates work only with lists that support them. The built-in Shopping list
   does not.
+- The all-day events are found by name and within the search window. One that
+  lies more than two years ahead stays behind when its items are gone, delete it
+  by hand. The events at a due time are not affected, they are found by their
+  stored link.
 - Only the Local Calendar is supported.
 - Removing an entry leaves its events in the calendar.
 
