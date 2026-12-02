@@ -191,6 +191,99 @@ Things to know:
 - Due times need a list that supports them, such as Local To-do, see
   [Due dates](#due-dates).
 
+### Problem lists from automations
+
+An automation can write a problem into a to-do list and remove it when the
+problem is solved. With this integration the open problems also appear in a
+calendar, so you see them next to your other plans. Typical lists are offline
+door and window contacts, offline Zigbee devices and low batteries.
+
+Set it up like this:
+
+1. Create a Local To-do list, for example `Contact problems`.
+2. Create a Local Calendar `Problems`, so the problems have their own color.
+3. Add the integration for the list and select that calendar, with the title
+   `Contact Issues`.
+4. Create an automation that adds an item on a problem and removes it when the
+   problem is gone:
+
+```yaml
+mode: parallel
+triggers:
+  - trigger: state
+    id: offline
+    entity_id:
+      - binary_sensor.front_door
+      - binary_sensor.kitchen_window
+    to: [unavailable, unknown]
+  - trigger: state
+    id: online
+    entity_id:
+      - binary_sensor.front_door
+      - binary_sensor.kitchen_window
+    from: [unavailable, unknown]
+    to: ["on", "off"]
+actions:
+  - variables:
+      item_text: >-
+        {{ (trigger.to_state.name if trigger.id == 'offline'
+        else trigger.from_state.name) }} is offline
+  - action: todo.get_items
+    target:
+      entity_id: todo.contact_problems
+    data:
+      status: needs_action
+    response_variable: existing
+  - variables:
+      existing_items: >-
+        {{ existing['todo.contact_problems']['items']
+        | map(attribute='summary') | list }}
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: offline
+          - condition: template
+            value_template: "{{ item_text not in existing_items }}"
+        sequence:
+          - action: todo.add_item
+            target:
+              entity_id: todo.contact_problems
+            data:
+              item: "{{ item_text }}"
+      - conditions:
+          - condition: trigger
+            id: online
+          - condition: template
+            value_template: "{{ item_text in existing_items }}"
+        sequence:
+          - action: todo.remove_item
+            target:
+              entity_id: todo.contact_problems
+            data:
+              item: "{{ item_text }}"
+```
+
+The calendar then shows the all-day event `Contact Issues (2)` with one line
+per device. It moves to the new day every night while the problem is open and
+disappears when the list is empty.
+
+Things to know:
+
+- The check with `todo.get_items` avoids an error when a device flickers, for
+  example when the item is already gone.
+- Keep the text of an item stable. If it contains a changing value such as
+  `Hallway sensor (12%)`, every new value is a new item and the old one stays.
+  Put the value into a notification and keep only the name in the list.
+- The integration fires no events of its own. The all-day event begins at
+  midnight, so the calendar trigger does not fire when a problem appears. To
+  react at once, trigger on the state of the to-do list, which is the number of
+  open items, or add the notification to the automation above.
+- In a calendar that holds only these lists, the calendar entity is `on` while
+  an all-day event exists. You can use it as a single "there are open problems"
+  indicator.
+- A device that is already offline when you add it to the trigger list creates
+  no item, because its state does not change. Add the item by hand once.
+
 ### Titles
 
 The title is stored when you add the list. Renaming the to-do list later does

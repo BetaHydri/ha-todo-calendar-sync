@@ -204,6 +204,104 @@ Gut zu wissen:
 - Fälligkeitszeiten brauchen eine Liste, die sie unterstützt, etwa Local To-do,
   siehe [Fälligkeitsdatum](#fälligkeitsdatum).
 
+### Problemlisten aus Automationen
+
+Eine Automation kann ein Problem in eine Todo-Liste schreiben und es wieder
+entfernen, wenn das Problem behoben ist. Mit dieser Integration erscheinen die
+offenen Probleme zusätzlich in einem Kalender, neben deinen übrigen Plänen.
+Typische Listen sind offline gegangene Tür- und Fensterkontakte, Zigbee-Geräte
+und schwache Batterien.
+
+So richtest du es ein:
+
+1. Lege eine Local-To-do-Liste an, zum Beispiel `Kontaktprobleme`.
+2. Lege einen Local Calendar `Probleme` an, damit die Probleme eine eigene
+   Farbe haben.
+3. Füge die Integration für die Liste hinzu und wähle diesen Kalender, mit dem
+   Titel `Kontakt-Probleme`.
+4. Lege eine Automation an, die bei einem Problem einen Eintrag hinzufügt und
+   ihn entfernt, wenn das Problem weg ist:
+
+```yaml
+mode: parallel
+triggers:
+  - trigger: state
+    id: offline
+    entity_id:
+      - binary_sensor.haustuer
+      - binary_sensor.kuechenfenster
+    to: [unavailable, unknown]
+  - trigger: state
+    id: online
+    entity_id:
+      - binary_sensor.haustuer
+      - binary_sensor.kuechenfenster
+    from: [unavailable, unknown]
+    to: ["on", "off"]
+actions:
+  - variables:
+      item_text: >-
+        {{ (trigger.to_state.name if trigger.id == 'offline'
+        else trigger.from_state.name) }} ist offline
+  - action: todo.get_items
+    target:
+      entity_id: todo.kontaktprobleme
+    data:
+      status: needs_action
+    response_variable: existing
+  - variables:
+      existing_items: >-
+        {{ existing['todo.kontaktprobleme']['items']
+        | map(attribute='summary') | list }}
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: offline
+          - condition: template
+            value_template: "{{ item_text not in existing_items }}"
+        sequence:
+          - action: todo.add_item
+            target:
+              entity_id: todo.kontaktprobleme
+            data:
+              item: "{{ item_text }}"
+      - conditions:
+          - condition: trigger
+            id: online
+          - condition: template
+            value_template: "{{ item_text in existing_items }}"
+        sequence:
+          - action: todo.remove_item
+            target:
+              entity_id: todo.kontaktprobleme
+            data:
+              item: "{{ item_text }}"
+```
+
+Der Kalender zeigt dann den ganztägigen Termin `Kontakt-Probleme (2)` mit einer
+Zeile pro Gerät. Solange das Problem offen ist, wandert er jede Nacht auf den
+neuen Tag, und er verschwindet, wenn die Liste leer ist.
+
+Gut zu wissen:
+
+- Die Prüfung mit `todo.get_items` vermeidet einen Fehler, wenn ein Gerät
+  flackert, zum Beispiel wenn der Eintrag schon weg ist.
+- Halte den Text eines Eintrags stabil. Enthält er einen wechselnden Wert wie
+  `Flursensor (12%)`, ist jeder neue Wert ein neuer Eintrag, und der alte bleibt
+  stehen. Lege den Wert in eine Benachrichtigung und lass nur den Namen in der
+  Liste.
+- Die Integration löst keine eigenen Ereignisse aus. Der ganztägige Termin
+  beginnt um Mitternacht, daher feuert der Kalender-Trigger nicht, wenn ein
+  Problem auftaucht. Willst du sofort reagieren, löse über den Zustand der
+  Todo-Liste aus, das ist die Anzahl offener Einträge, oder ergänze die
+  Benachrichtigung in der obigen Automation.
+- In einem Kalender, der nur diese Listen enthält, ist die Kalender-Entität
+  `on`, solange ein ganztägiger Termin existiert. Du kannst sie als einzelne
+  Anzeige "es gibt offene Probleme" nutzen.
+- Ein Gerät, das beim Hinzufügen zur Trigger-Liste schon offline ist, erzeugt
+  keinen Eintrag, weil sich sein Zustand nicht ändert. Lege den Eintrag einmal
+  von Hand an.
+
 ### Titel
 
 Der Titel wird beim Hinzufügen der Liste gespeichert. Ein späteres Umbenennen
