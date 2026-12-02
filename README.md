@@ -16,8 +16,8 @@ in the user interface. It needs no scripts, no YAML and no access tokens.
 
 ## Screenshots
 
-The open items of a to-do list on the left become an all-day event in the
-Calendar on the right. The event title shows the number of open items, the
+The open items of a to-do list (left) become an all-day event in the
+Calendar (right). The event title shows the number of open items, the
 description lists them. The screenshots show the German user interface.
 
 | To-do list                                         | Calendar event                                           |
